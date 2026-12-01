@@ -1,0 +1,148 @@
+{
+  "id": "roblox-dev",
+  "name": "Roblox Dev",
+  "version": "1.0.0",
+  "description": "Roblox game production: Luau, UI/HUD, maps, VFX, SFX, 3D, animation.",
+  "mcp": [
+    "Roblox_Studio",
+    "Figma",
+    "Figma_Desktop"
+  ],
+  "categories": {
+    "code": [
+      "roblox-anti-exploit",
+      "roblox-datastores",
+      "roblox-debugging",
+      "roblox-engine-api",
+      "roblox-engine-limits-and-migrations",
+      "roblox-game-math",
+      "roblox-luau-core",
+      "roblox-multiplayer-services",
+      "roblox-networking",
+      "roblox-performance",
+      "roblox-physics",
+      "roblox-platform-services",
+      "roblox-system-builder",
+      "roblox-testing-and-qa"
+    ],
+    "gameplay": [
+      "gameplay-ai-and-navigation",
+      "gameplay-camera-and-feel",
+      "gameplay-cards-and-puzzles",
+      "gameplay-combat-and-shooter",
+      "gameplay-economies-and-progression",
+      "gameplay-input-and-movement",
+      "gameplay-level-and-prototyping",
+      "gameplay-procgen-and-roguelike",
+      "gameplay-rounds-and-genres",
+      "gameplay-rpg-and-dialogue",
+      "gameplay-survival-and-crafting",
+      "roblox-characters",
+      "roblox-vehicles-and-rides"
+    ],
+    "ui": [
+      "figma-to-studio",
+      "roblox-hud-and-world-ui",
+      "roblox-ui-accessibility",
+      "roblox-ui-kits-and-styles",
+      "roblox-ui-menus-and-interactions",
+      "roblox-ui-motion-text-and-l10n",
+      "roblox-ui-systems",
+      "ui-juice"
+    ],
+    "hud": [
+      "roblox-qol-controls-and-feel",
+      "roblox-qol-feedback-inventory-and-social",
+      "roblox-qol-settings-and-hud"
+    ],
+    "map": [
+      "roblox-environment-optimization",
+      "roblox-level-design",
+      "roblox-map-building",
+      "roblox-procedural-worlds",
+      "roblox-terrain-and-water",
+      "roblox-worldbuilding"
+    ],
+    "design": [
+      "design-2d-game-development",
+      "design-core-loops-and-onboarding",
+      "design-economy-and-balance",
+      "design-game-craft",
+      "design-genre-playbooks",
+      "design-narrative-worldbuilding",
+      "design-thumbnails-and-ctr",
+      "design-trend-games",
+      "roblox-concept-debate"
+    ],
+    "3d": [
+      "asset-art-direction",
+      "roblox-3d-modeling",
+      "roblox-asset-import-and-optimization",
+      "roblox-avatars-and-ugc",
+      "roblox-modeling-readability",
+      "roblox-procedural-blender-assets",
+      "roblox-untextured-stylized-modeling",
+      "roblox-voxel-modeling"
+    ],
+    "textures": [
+      "roblox-texturing-and-pbr"
+    ],
+    "animation": [
+      "roblox-animation-craft",
+      "roblox-animation-engine",
+      "roblox-animation-pipelines",
+      "roblox-animation-systems",
+      "roblox-character-animation",
+      "roblox-cutscene-production",
+      "roblox-procedural-animation",
+      "roblox-rigging-and-importing"
+    ],
+    "vfx": [
+      "roblox-lighting-and-vfx",
+      "roblox-vfx-combat-and-recipes",
+      "roblox-weather-systems"
+    ],
+    "sfx": [
+      "sfx-audio"
+    ],
+    "monetization": [
+      "roblox-economy-architecture",
+      "roblox-live-ops",
+      "roblox-marketing-and-growth",
+      "roblox-monetization-compliance",
+      "roblox-pricing-and-offers",
+      "roblox-social-and-commerce"
+    ],
+    "planning": [
+      "roblox-community-and-moderation",
+      "roblox-project-planning",
+      "roblox-quality-and-council",
+      "roblox-studio-business",
+      "roblox-team-workflows"
+    ],
+    "studio-mcp": [
+      "roblox-ai-generation",
+      "roblox-ai-pitfalls",
+      "roblox-pipelines",
+      "studio-mcp-agents",
+      "studio-plugins",
+      "studio-workflow"
+    ]
+  },
+  "topics": {
+    "code": "código, script, Luau, arquitetura de sistemas, API do engine, datastore, salvar dados, rede, RemoteEvent, física, raycast, performance, lag, otimização de código, bug, debug, anti-exploit, segurança, matemática, testes, QA, multiplayer, matchmaking, teleport, chat, serviços da plataforma",
+    "gameplay": "gameplay, mecânica, combate, tiro, movimento, câmera, input, IA de NPC, inventário, crafting, sobrevivência, RPG, diálogo, cartas, puzzle, roguelike, rodadas, progressão, XP, pets, rebirth, personagem, veículos, carros, corridas, greybox, protótipo",
+    "ui": "UI, UX, interface, tela, menu, botão, janela, loja, inventário visual, Figma, kit de UI, estilo, animação de UI, tween, texto, tradução, acessibilidade",
+    "hud": "HUD, barra de vida, placar, contador, notificação, feedback, configurações, controles, qualidade de vida, QoL",
+    "map": "mapa, cenário, terreno, água, level design, construção do mundo, worldbuilding, ambiente, popular o mapa, geração procedural de mundo, otimização do mapa",
+    "design": "game design, ideia do jogo, escolher conceito, core loop, onboarding, tutorial, balanceamento, gênero, narrativa, história, lore, thumbnail, ícone do jogo, CTR, tendências, jogo 2D",
+    "3d": "3D, modelo, modelagem, mesh, Blender, importar asset, direção de arte, assets visuais, avatar, UGC, acessório, voxel, low poly, estilizado",
+    "animation": "animação, animação de personagem, rig, rigging, R6, R15, keyframe, cutscene, cinemática, animação procedural",
+    "vfx": "VFX, efeitos visuais, partículas, explosão, efeito de golpe, iluminação, lighting, pós-processamento, clima, chuva, neve",
+    "sfx": "som, SFX, áudio, música, efeito sonoro",
+    "monetization": "monetização, Robux, gamepass, produto de desenvolvedor, assinatura, preço, oferta, badges, conquistas, social, live ops, eventos, marketing, crescimento, retenção, regras de monetização",
+    "planning": "planejamento, roadmap, projeto, equipe, workflow, negócio, comunidade, moderação, qualidade, revisão",
+    "studio-mcp": "Roblox Studio, MCP, plugin do Studio, agentes no Studio, geração por IA, pipeline, fluxo de trabalho no Studio",
+    "textures": "textura, PBR, material, UV, SurfaceAppearance, Substance Painter, trim sheet, hand-painted, toon"
+  }
+}

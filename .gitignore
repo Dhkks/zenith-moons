@@ -1,0 +1,6 @@
+dist/
+node_modules/
+curation/jobs/
+curation/out/
+curation/logs/
+research/spike/
