@@ -54,7 +54,7 @@ Verify each id before reporting success: `ContentProvider:PreloadAsync` then `Is
 - Upload paths, limits and id checks: notes title="Figma-to-studio reference" section="Upload"
 - Play check loop: notes title="Figma-to-studio reference" section="Check loop"
 - Test result: notes title="Figma-to-studio reference" section="Tested"
-- Juice runtime to copy: notes title="Ui-juice reference" section="Juice runtime"
+- Juice runtime setup: notes title="Ui-juice reference" section="Juice runtime"; code in sections "Juice code 1" to "Juice code 5", pasted in order
 - Effect attributes and defaults: notes title="Ui-juice reference" section="Effect attributes"
 - Hand recipes (jump, drop, reveal, swing, pixels, spin, spring, fall): notes title="Ui-juice reference" section="Entrance and item effects"
 - Live-part mapping (text styles, font table, safe areas, button states): notes title="Roblox Figma to UI reference" section="Fills Gradients Strokes Effects and Text Mapping"

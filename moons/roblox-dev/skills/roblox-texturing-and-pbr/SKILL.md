@@ -36,3 +36,6 @@ Author, bake, and configure memory-efficient UVs, `SurfaceAppearance` PBR maps, 
 - SurfaceAppearance maps, AlphaMode traps, Cycles baking, Substance Painter presets, and memory math: notes title="Roblox Texturing and PBR reference" section="SurfaceAppearance PBR Cycles and Substance Painter"
 - OpenGL vs DirectX normals, MikkTSpace/triangulation rules, Cycles bake script, and artefact fixes: notes title="Roblox Texturing and PBR reference" section="Normal Maps OpenGL Baking and Diagnostics"
 - Hand-painted lighting workarounds, toon ramps, TintMask trim sheets, palette atlases, and vertex colors: notes title="Roblox Texturing and PBR reference" section="Hand-Painted Stylized Trim Sheets Atlases and Vertex Colors"
+- SurfaceAppearance Production Workflow Look-Dev and Audit: notes title="Roblox Texturing and PBR reference" section="SurfaceAppearance Production Workflow Look-Dev and Audit"
+- Baking AO Lighting Gradients Consolidation and Blob Shadows: notes title="Roblox Texturing and PBR reference" section="Baking AO Lighting Gradients Consolidation and Blob Shadows"
+- Procedural Material and Skybox QA Gates: notes title="Roblox Texturing and PBR reference" section="Procedural Material and Skybox QA Gates"

@@ -35,3 +35,4 @@ Author, carve, paint, and optimize Roblox voxel `Terrain`, Shorelines water, spl
 - Expanded Terrain, Shorelines Read/WriteVoxelChannels, underwater detection, and crater rate limits: notes title="Roblox Terrain and Water reference" section="Terrain Materials Shorelines Water and Runtime Performance"
 - Catmull-Rom arc-length resampling, tangent-aligned road carving, road meshes, and river beds: notes title="Roblox Terrain and Water reference" section="Roads Rivers and Paths Carved Along Curves"
 - Fake-water ponds, waterfalls, 512px skyboxes, Atmosphere/Clouds, and lighting preset snapshots: notes title="Roblox Terrain and Water reference" section="Water Sky Atmosphere Clouds and Preset Snapshots"
+- Terrain Painting Craft TerrainDetail Colormaps and Slope Repaint: notes title="Roblox Terrain and Water reference" section="Terrain Painting Craft TerrainDetail Colormaps and Slope Repaint"

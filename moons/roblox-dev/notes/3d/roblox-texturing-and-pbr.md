@@ -121,3 +121,109 @@ def painted_row(w=1024, h=128, base=(0.82, 0.82, 0.86), edge=0.12):
 - **Palette & gradient atlases:** `32x32` to `256x256`, swatches `>= 8x8 px` to resist mip bleed, collapse UVs (`S 0`) into swatch centers (or map world-Z along vertical gradient strips). **One-way door:** collapsed UVs prevent later tiling—keep an unwrapped source copy. Key texture caches by `(file, image)` to avoid name collisions.
 - **Vertex colors:** Use Blender `Face-Corner`, `Byte Color` attributes; glTF exports active attribute as `COLOR_0` (`export_vertex_color = 'ACTIVE'`). Multiplies with `MeshPart.Color` -> set `MeshPart.Color = Color3.new(1, 1, 1)` (default grey `163,162,165` darkens `~36%`). **Forbidden on UGC** (must be `(1, 1, 1)`). Always export clean UVs even on vertex-colored meshes; keep vertex colors low-frequency/low-contrast (high-frequency noise causes patchy triangle streaks).
 - **`Overlay` stud trick:** Mostly-transparent `ColorMap` in `AlphaMode.Overlay` reveals `MeshPart.Color` under `alpha = 0`, letting one shared stud overlay tile across color-split meshes.
+
+## SurfaceAppearance Production Workflow Look-Dev and Audit
+
+### Budget, Asset-Class Map Matrix, and Export/Import Hygiene
+Pipeline order: **Plan -> Author -> Export -> Import -> Template -> Place -> Audit -> Look-dev**. Skipping **Template** and **Audit** breaks instancing and turns re-uploads into manual rework.
+- **Docs PBR texel budget (`256x256` per `2x2x2` studs, `1024` practical ceiling):** `1x1x1` -> `64–128`; `2x2x2` -> `256` (also rigid-accessory non-albedo cap); `4x4x4` -> `512`; `8x8x8` -> `1024`. Uploader accepts `4096`, but treat `1024` as the in-world max and test any `2048` hero map on low-memory phones. Drop roughness/metalness to half color res where viable; keep normals at color res when they define form.
+- **Map list by class:** Flat stylized prop (`Color` only; or better, `MeshPart.Color`/vertex color and zero texture—avoid wasting 1024 maps on flat swatches); beveled stylized (`Color` + `Normal`); realistic non-metal (`Color`, `Normal`, `Roughness`); metal weapon/armor (all 4 + optional `Emissive`); sign/lantern (`Color` + `Emissive`); foliage card (`Color` + straight alpha).
+- **Export checks:** Enforce one suffix convention (`_ALB/_MTL/_NOR/_RGH` or `_diff/_nor_gl/_rough/_metal`, e.g., `<Asset>_<Map>_<Size>.png`). Export **meshes with tangent data** (missing tangents corrupt tangent-space OpenGL normal shading), **1 UV set**, straight alpha, and 8-bit single-channel grayscale data maps. `.glb`/`.gltf` and linked `.fbx` auto-wire `SurfaceAppearance` in 3D Importer; `.obj` does not—always inspect imported slots.
+
+### `SurfaceLooks` Templates, Bulk Wiring, and Pre-Release Audit
+Identical `MeshPart`s only instance when both mesh and `SurfaceAppearance` IDs match—import each mesh once, store one template `SurfaceAppearance` per look in `ServerStorage.SurfaceLooks` (or `ReplicatedStorage` for runtime swaps), and **clone** templates onto MeshParts. Write `*Content` properties with `Content.fromUri` via `execute_luau` (Plugin-security at edit time; wrap in `ChangeHistoryService` if needed). When re-uploading, update the template and re-clone onto users matching the old `ColorMap` while preserving per-instance `d.Color` tint (measure draw calls in MicroProfiler if varying `Color` at scale).
+
+```lua
+--!strict
+-- execute_luau: bulk-create SurfaceAppearance templates via *Content and audit workspace PBR usage.
+local ServerStorage, Lighting = game:GetService("ServerStorage"), game:GetService("Lighting")
+local function upsertTemplate(folder: Folder, name: string, maps: { color: string?, normal: string?, rough: string?, metal: string?, alpha: Enum.AlphaMode? })
+	local sa = (folder:FindFirstChild(name) or Instance.new("SurfaceAppearance")) :: SurfaceAppearance
+	sa.Name, sa.Parent = name, folder
+	if maps.color then sa.ColorMapContent = Content.fromUri(maps.color) end
+	if maps.normal then sa.NormalMapContent = Content.fromUri(maps.normal) end
+	if maps.rough then sa.RoughnessMapContent = Content.fromUri(maps.rough) end
+	if maps.metal then sa.MetalnessMapContent = Content.fromUri(maps.metal) end
+	sa.AlphaMode = maps.alpha or Enum.AlphaMode.Overlay
+end
+
+local looks: { [string]: number }, metalUsers, hardCutout, leftoverTex = {}, 0, 0, 0
+for _, d in workspace:GetDescendants() do
+	if d:IsA("SurfaceAppearance") then
+		local k = table.concat({ d.ColorMap, d.NormalMap, d.RoughnessMap, d.MetalnessMap }, "|")
+		looks[k] = (looks[k] or 0) + 1
+		if d.MetalnessMap ~= "" then metalUsers += 1 end
+		local p = d.Parent
+		if p and p:IsA("MeshPart") then
+			if d.AlphaMode == Enum.AlphaMode.Transparency and p.Transparency == 0 then hardCutout += 1 end
+			if p.TextureID ~= "" then leftoverTex += 1 end -- hidden under SA, still downloads: clear it
+		end
+	end
+end
+local uniq = 0; for _ in looks do uniq += 1 end
+print(("unique=%d metal=%d envSpec=%.2f hardCutout=%d leftoverTexID=%d"):format(uniq, metalUsers, Lighting.EnvironmentSpecularScale, hardCutout, leftoverTex))
+```
+
+### Look-Dev Room and Runtime Cases (`CreateSurfaceAppearanceAsync`, `ResampleMode`)
+- **Look-dev room:** Include calibration references—matte grey sphere (`128`, rough `1`), chrome sphere (`metal 1`, rough `0.05`), white card (`sRGB 240`), black card (`sRGB 30`)—switchable game lighting presets using current `Lighting.LightingStyle` (`Realistic`/`Soft`) + `PrioritizeLightingQuality` (replaces deprecated `Lighting.Technology`), the **same HDRI sky** used in Blender, real `EnvironmentDiffuseScale`/`EnvironmentSpecularScale` values (both default `0`), and low/high quality + phone checks.
+- **Runtime looks:** Scripts can write `Color`, `AlphaMode`, `EmissiveStrength`, `EmissiveTint`, and `ResampleMode` (`ResampleMode.Pixelated` keeps sharp nearest-neighbor edges for pixel/voxel art). Swap pre-built `ReplicatedStorage` templates for texture/damage changes.
+- **Generated looks (`AssetService:CreateSurfaceAppearanceAsync`):** Yields, not thread-safe, accepts **`EditableImage` `Content.fromObject(img)` only** (not asset IDs), maps immutable after creation, reads red channel only for roughness/metalness/emissive. Always guard `CreateEditableImage` with `pcall` and a `nil` fallback when device editable memory is exhausted (verify exact `EditableImage` draw method signatures before shipping).
+
+## Baking AO Lighting Gradients Consolidation and Blob Shadows
+
+### What Survives Dynamic Lighting (and Why Roblox Needs Bakes)
+Test every bake: **does it stay right if the object rotates, the sun moves, or a lamp turns off?**
+- **Safe:** Ambient occlusion (moderate strength), cavity/edge-wear curvature, vertical height gradients (upright static props), static contact shadows, indirect bounce light (static interiors).
+- **Unsafe:** Directional sunlight/cast shadows (only in fully controlled unlit rooms) and baked specular highlights (never—engine draws its own).
+- **Roblox gap:** Voxel lighting runs on coarse `4x4x4` stud cells, `LightingStyle` (`Realistic`/`Soft`) + `PrioritizeLightingQuality` degrades on phones, `SurfaceAppearance` has **no AO slot**, and `EnvironmentDiffuseScale`/`SpecularScale` default to `0` (flattening shadowed form).
+
+### AO-into-Albedo, Stylized Gradients/Curvature, and Vertex Colors
+Blend AO softly with a floor (`40–50%` min brightness so crevices never turn black) and slight sky/bounce tint: `colour_out = colour_in * max(floor, lerp(1, tinted_ao, strength))`.
+- **Strength bands:** Realistic PBR + `Realistic` lighting `0.2–0.35`; mixed/mobile `0.35–0.5`; stylized/`Soft`/flat ambient `0.5–0.8`; small distant props upper end; large architecture & tiling CC0 `MaterialVariant`s `0.2–0.3` (strong tiled AO reads as repeating dirt). Bake AO at `128+` samples or denoise.
+- **Stylized workhorses:** Object-space Z height gradient (cooler/darker base -> warmer/lighter top, baked via `EMIT`) + pointiness/geometry curvature mask (+`10–20%` lighter convex edges, darker concave).
+- **Vertex-color baking:** Set `scene.render.bake.target = 'VERTEX_COLORS'` for zero texture memory on beveled low-poly/voxel/palette kits (poor on large flat quads or high-frequency detail; keep soft so triangle strips don't show).
+
+```python
+import bpy, numpy as np
+
+def bake_ao_into_color(color_path, ao_path, out_path, strength=0.4, floor=0.5, tint=(0.88, 0.85, 0.92)):
+    """Composite CC0 _ao (or _arm R channel) into color with tinted floor (note: sRGB-encoded multiply)."""
+    col, ao = bpy.data.images.load(color_path), bpy.data.images.load(ao_path)
+    if tuple(col.size) != tuple(ao.size): ao.scale(*col.size)
+    w, h = col.size
+    c, a = np.empty(w * h * 4, dtype=np.float32), np.empty(w * h * 4, dtype=np.float32)
+    col.pixels.foreach_get(c); ao.pixels.foreach_get(a)
+    c, a = c.reshape(h, w, 4), a.reshape(h, w, 4)[:, :, 0:1]
+    t = np.array(tint, dtype=np.float32).reshape(1, 1, 3)
+    tinted = t * a + (1.0 - t * a) * a
+    c[:, :, 0:3] *= np.maximum(1.0 + (tinted - 1.0) * strength, floor)
+    out = bpy.data.images.new("ao_composite", w, h, alpha=True)
+    out.pixels.foreach_set(c.ravel()); out.filepath_raw, out.file_format = out_path, 'PNG'; out.save()
+```
+
+### Full Room Bakes, Consolidation Bakes, Blob Shadows, and Verification
+- **Full/hybrid lighting bakes (fixed lobbies, shops, horror rooms):** Require **unique non-tiling UVs** (budget: `1x 1024` atlas/room, max `2` for a hero room; `40x40` studs @ `32 px/stud` = `1280x1280` floor alone). Always use the **same HDRI** in Blender's world as the Roblox `Sky` so bounce colors agree.
+  - *Hybrid (most robust):* Bake `DIFFUSE` with **Color + Indirect only** (Direct unticked) so bounce light stays warm while Roblox draws dynamic sun/lamp shadows.
+  - *Fully baked unlit room:* Bake `COMBINED`/`DIFFUSE` (all passes), flat roughness near `1`, `0` metalness, uniform white emissive mask at tuned low `EmissiveStrength`, **plus a real `PointLight` matching baked lamps** so moving avatars don't look flat/pasted in.
+- **Consolidation bake (draw-call cut):** Duplicate a multi-material prop, add one atlas UV map (`Smart UV Project`), assign 1 material with target image, bake `Selected to Active` (`Color`-only diffuse, roughness, normal) at `2x` and downscale, delete old UV map, and export as 1 `MeshPart` + 1 `SurfaceAppearance`.
+- **Dynamic blob shadows:** Soft dark radial gradient on a small pooled client-only transparent host raycast downward under pets/vehicles/loot, fading with height.
+- **4 Studio checks (`execute_luau` + `screen_capture`):** (1) Rotate `90°`/`180°` (spots baked directional light); (2) Day-night presets (spots glowing nights/dirty noons); (3) Grayscale (AO reads as form, not stains); (4) Neighbour test beside unbaked assets.
+
+## Procedural Material and Skybox QA Gates
+
+Measured automated acceptance gates from 99 procedural PBR materials and 46 six-face Roblox skyboxes (blind 3-reviewer pass bar `8.5/10`).
+
+### Proving Tiling and Automating Material Gates
+Eyeballing one tile misses periodic seams. Enforce both math checks before uploading with `upload_image`:
+- **Wrap-diff (`<= 1.25` on both axes):** Divide the pixel step across wrapped edges (last row -> first row, last col -> first col) by the 95th-percentile interior step. Seamless maps score `~1.0`.
+- **Half-tile re-bake shift proof (`MAD <= 0.004`):** Re-bake the procedural shader with UV offset `(0.5, 0.5)` and compare mean absolute difference against the original bake rolled by half a tile. Catches border-aligned mortar/plank seams that fool wrap-diff. Make noise/patterns periodic in shader space (integer/even tile counts, wrapped coords) rather than post-patching seams.
+- **Automated map gates:** Export 5 separate `1024x1024` PNGs (`Color`, `Color_Neutral` for tinting, `Normal`, `Roughness`, `Metalness`—never channel-packed); OpenGL `+Y` normals (mean XY `~0.5`, mean Z high); **no baked directional light** (correlation between Color luminance and Normal X or Y **`< 0.25`**; height-based grout darkening is fine); dielectric albedo away from `0`/`1`, metalness near binary, bright metal albedo.
+- **Reviewer failure patterns:** Low normal relief was the #1 fail; game-distance readability sank mud, icy snow, arcane lava, and crystal (`4.2–5.8`) until lava got crust relief + emissive rework (`8.8`) and crystal dropped host rock/extra facets; long single-board knot-free planks passed where short busy boards tiled badly. Narrow to winning families instead of forcing failing themes.
+
+### Six-Face Skybox Conventions and Seam/Pole QA
+- **Roblox face convention (`Y` up, front `-Z`):** `SkyFt` `-Z`, `SkyBk` `+Z`, `SkyRt` `+X`, `SkyLf` `-X`, `SkyUp` `+Y`, `SkyDn` `-Y`. Verify `SkyUp`/`SkyDn` in-plane rotation once in Studio via `screen_capture`.
+- **Generate from 3D view direction, never lat-long:** Evaluating each face pixel directly from its 3D ray eliminates cube seams and pole pinches by construction.
+- **Measured gates:**
+  - *Cube seam ratio (`<= 1.6`):* Worst ratio across all 12 cube edges of cross-seam step vs adjacent interior row step (ratio handles star fields).
+  - *Pole pinch ratio (`<= 2.5`):* Angular gradient near `SkyUp`/`SkyDn` center vs outer rings (catches lat-long `1/r` convergence).
+- **Studio parity & clouds:** If the sky paints a sun disc, set `Sky.CelestialBodiesShown = false` (never two suns). Match `Atmosphere.Color` within **`~25` RGB** of the sky's horizon color so fog melts cleanly. Author crisp shaded clouds (lit tops, darker bases) rather than soft noise, and verify the preview camera has **zero roll** before critiquing tilted horizons.

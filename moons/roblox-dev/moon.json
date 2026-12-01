@@ -85,6 +85,7 @@
       "roblox-voxel-modeling"
     ],
     "textures": [
+      "roblox-materials-and-surfaces",
       "roblox-texturing-and-pbr"
     ],
     "animation": [

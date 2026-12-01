@@ -30,7 +30,7 @@ Rules:
 ## Juice runtime
 
 How to use:
-1. Put the script below as a `LocalScript` named `Juice` directly in the `ScreenGui` (once per `ScreenGui`).
+1. Put the Juice code (sections "Juice code 1" to "Juice code 5") as a `LocalScript` named `Juice` directly in the `ScreenGui` (once per `ScreenGui`).
 2. Set `DesignH` (number, the Figma frame height in px) on the `ScreenGui` or on each screen plane. Every distance and size attribute is in design px and is multiplied by `AbsoluteSize.Y / DesignH` of the nearest ancestor that has it. No `DesignH`: 1 design px = 1 screen px.
 3. Set effect attributes (`Smooth = true`, `Gleam = true`, ...) and optional tunables on the elements. Elements added later are wired too.
 
@@ -47,6 +47,104 @@ Limits:
 - Shortcut: burst particles are created and destroyed, not pooled. Pool them if a screen fires bursts many times per second.
 
 Tested in Studio Play (Client datamodel, temporary `ScreenGui`): all 18 effects wired with no error. Sampled: Smooth channel 1.08 hover, 0.9 press, 1 rest while Pulse ran on the same `UIScale`; dim background x0.8 hover, x0.62 press, press scale 0.985; Squish 176 x 54 from 160 x 60 and back; ripple reached the farthest corner and faded; state layers switched; Burst made 12 particles and cleaned up after 0.8 s; Gleam made 2 copies; Lean -8 degrees on card hover; Jelly, Rays, Glow, Shake, Pop and Cascade moved and settled.
+
+The runtime is split into 5 sections, "Juice code 1" to "Juice code 5", to fit the notes reader. Paste the code blocks of all 5 in order, with nothing between them, into one `LocalScript` named `Juice`.
+
+## Effect attributes
+
+Set the effect attribute to `true`. Tunables are optional; the defaults are the tested feel. Sizes and distances are design px unless marked.
+
+| Effect | Trigger and motion | Tunables (default) |
+|---|---|---|
+| (none, button) | Default press when the button has no `Smooth`, no `hover`/`clicked` state layers and no `NoDim`: darkens its image, background and child images, presses scale slightly | `HoverDim` 0.8, `PressDim` 0.62, `PressScale` 0.985. Child images with `NoDim` or `State` are not dimmed |
+| `Smooth` | Button scale: hover up, press down, disabled back to 1. `Quad` Out, hover 0.15 s, press 0.08 s | `SmoothHover` 1.08, `SmoothPress` 0.9 |
+| `Up` | Hover lifts the element | `UpDist` 6, `UpTime` 0.12 |
+| `Turn` | Hover tilts the element, `Back` | `TurnAngle` -5, `TurnTime` 0.14 |
+| `Lean` | Tilts when its nearest ancestor button is hovered (icon on a card), `Back` | `LeanAngle` -8, `LeanTime` 0.14 |
+| `Color` | Hover colour on image, text or background (the card's hover when inside a button) | `HoverColor` (Color3, required), `ColorIn` 0.14, `ColorOut` 0.25 |
+| `Squish` | Press flattens `Size` to (1 + amp) x (1 - amp), `Back`; press takes a third of the time | `SquishAmp` 10 (%), `SquishTime` 0.18 |
+| `Ripple` | Circle grows from the click point to the farthest corner and fades. Clipped to the button and its `UICorner` | `RippleColor` white, `RippleOp` 0.4, `RippleTime` 0.45 |
+| `Magnet` | Mouse only. Inside the zone the element follows the cursor (pull x distance, max radius) with a spring (K 260, C 14) | `MagnetPull` 0.35, `MagnetRadius` 60 |
+| `Burst` | On `Activated` (or click on a non-button, or any change of the `BurstFire` attribute from code): particles fly out from the edge, pop in, shrink and fade. Child `ImageLabel` named `BurstImg` is the particle art (hide it); else round frames | `BurstCount` 12, `BurstTime` 0.6, `BurstDist` 0.6 (x min side), `BurstSize` 12, `BurstSizeMax` = size, `BurstColor`, `BurstAlpha` 0, `BurstShrink` true, `BurstSpin` false, `BurstSpinSpeed` 360, `BurstRandom` false (true: random edge points, staggered), `BurstW` (design width; sizes scale by real width / `BurstW`) |
+| `Gleam` | A light band sweeps across, waits, repeats. Text copies itself in white (stroke too); an image uses its white `Sheen` child. Two copies: soft halo and sharp core. Tilted -14 degrees unless the element is a thin strip | `GleamWidth` 0.22, `GleamSpeed` 0.8 (sweep seconds), `GleamCooldown` 2 |
+| `Pop` | Each time it becomes visible: scale from small to 1, `Back` | `PopFrom` 0.8, `PopTime` 0.3 |
+| `Cascade` | Each time it becomes visible: its visible children pop in one by one (layout order, then top to bottom, left to right), 0.35 s `Back` each | `CascadeGap` 70 (ms) |
+| `Pulse` | Idle breathing scale. Tiny elements get a bigger amp so the motion is visible (UI snaps to whole px) | `PulseSpeed` 1, `PulseAmp` 5 (%) |
+| `Jelly` | Idle sway: rotation sin wave plus a small scale wobble | `JellySpeed` 1.2, `JellyAmp` 3 (degrees) |
+| `Wiggle` | Every few seconds a 0.7 s decaying shake of the rotation | `WiggleEvery` 4, `WiggleAngle` 12 |
+| `Rays` | Constant spin plus a soft scale pulse (rays behind an item) | `RaysSpeed` 25 (degrees/s), `RaysPulse` 6 (%) |
+| `Shake` | Every few seconds a decaying position shake | `ShakeEvery` 3, `ShakeTime` 0.5, `ShakeAmp` 6 (screen px) |
+| `Glow` | Breathing outline on its own ring frame (a designed `UIStroke` stays untouched) | `GlowColor` white, `GlowSpeed` 0.8, `GlowSize` 12, `GlowSW`/`GlowSH` 1 (ring size vs element), `GlowRot` 0 |
+
+Button states and sounds (no effect attribute needed):
+- Child layers with attribute `State` = `default`, `hover`, `clicked` or `disabled` are shown only in that state. A button with `hover` or `clicked` layers gets no dim.
+- `HoverSound` and `ClickSound` (asset id number or `rbxassetid://` string) play with `SoundService:PlayLocalSound`.
+- `NoDim = true` on a button turns the default press off; on a child image it keeps that image undimmed.
+
+Good stacks: `Smooth` + `Gleam` (shop button), `Smooth` + `Burst` (buy), `Smooth` on the card + `Lean` on its icon, `Pop` + `Pulse` (reward), `Rays` behind + `Jelly` on the item, `Cascade` on a grid's parent. Avoid two `Position` effects (Up, Magnet, Shake) on one element.
+
+## Entrance and item effects
+
+Hand recipes. Write them in their own `LocalScript` next to the element. `p` is progress 0..1 (elapsed / T). Values in design px, multiplied by `px` like the runtime.
+
+**jump (icon hop on hover)**
+- Keyframes `{t, lift, squash, turn}`: `{0,0,0,0}`, `{.12,0,-amp,0}`, `{.44,1,amp*.15,1}`, `{.72,.12,amp*.5,.12}`, `{.84,0,-amp*.75,0}`, `{1,0,0,0}`. Smoothstep between keys.
+- Defaults: time 0.6 s, squash amp 7%, height 8, turn 0 degrees.
+- Each frame: `Position = base - (0, lift * height)`, `Size = base size x (1 - sq * 0.5, 1 + sq)`, `Rotation = base + turn * turnDeg`.
+- Triggered by the parent button's `MouseEnter`. The icon must be able to leave its frame: place it outside the clipped frame or turn `ClipsDescendants` off on its parent.
+
+**drop (falls in from above and bounces)**
+- Defaults: height `H` 160, time `T` 0.6 s, bounce 12%, squash 10%.
+- Fall for `Tf = 0.55 * T`: `y = -H * (1 - p²)` with `p = t / Tf`.
+- Land: 0.08 s squash, `Size` x (1 + sq, 1 - sq) and back.
+- Bounce: `y = -H * bounce * sin(π * min(1, r / Tb))` over the rest of the time.
+- Settle the squash with back-out, `c = 3.2 / 2.2`.
+- Skip `Pop` on an element that has drop.
+
+**reveal (swings open into place)**
+- Defaults: time 0.7 s, angle 35 degrees, direction 0, scale from 0.55.
+- `Rotation = base + A * e^(-5p) * cos(5πp)`. Scale with back-out, `c = 2.2`, from 0.55 to 1.
+
+**swing (hanging sign settles)**
+- Defaults: time 1.2 s, angle 20 degrees, count 4, scale from 0.5.
+- `Rotation = A * e^(-4p) * cos(p * 2π * count)`. Set `AnchorPoint` to (0.5, 0) so it hangs from the top.
+
+**pixels (twinkling cells over a panel)**
+- Defaults: white, alpha 0.35, cell 14, rate 8 per second.
+- Each tick pick a random cell on the grid, fade a square `Frame` in 0.14 s, hold 0.16 to 0.64 s, fade out 0.35 to 0.8 s, then destroy. Parent: a clipped full-size `Frame` on top of the panel.
+
+**spin (rays behind an item)**
+- Rays `ImageLabel` 126 x 126 behind the item.
+- `RunService.RenderStepped`: `Rotation = (Rotation + 40 * dt) % 360`. Verified smooth in Play at 40 degrees per second (30 to 45 works). The `Rays` attribute does the same at 25 with a pulse.
+
+**spring (item follows the pointer)**
+- Lucky block 163 x 164. Hover: `UIScale` 1.05 and `ImageColor3` (0.85, 0.85, 0.85). Leave: back to 1 and white.
+- While hovered, each frame: target tilt = `clamp((mouseX - centreX) / width * 20, -10, 10)`. Damp with `current += (target - current) * 0.15`. Target is 0 on leave. Use `UserInputService:GetMouseLocation()`.
+- The `Magnet` attribute is the position version with a real spring.
+
+**fall (pictures falling inside a card)**
+- Card 689 x 180, `ClipsDescendants = true`. Up to 4 source images, 12 copies in total, `ImageTransparency` 0.75.
+- Each copy starts above the top at a random X (staggered start up to 6 s) and tweens linearly to below the bottom in about 6 s, speed times 0.87 to 1.13. On `Completed`, respawn at the top.
+- Random size 30 to 60 px, random rotation -15 to 15. Verified in Play: 12 copies fall and stay clipped.
+
+## Shop layout and check loop
+
+Shop window notes:
+- Item cards with a price pill under them (coin icon plus number).
+- Multiplier badges (1x, 5x, 10x) and percent lock cards (5%, 15%, 20%).
+- Big premium title with `Gleam`. Rainbow premium card with fall inside.
+- Small gift button 40 x 40 with `Smooth`, and jump or `Lean` on the icon child.
+
+Check loop with Studio MCP:
+1. Build the UI under `StarterGui` in one temporary `ScreenGui` with `execute_luau` or `multi_edit`.
+2. Start Play with `start_stop_play`. Effects run only in Play.
+3. `screen_capture` for layout, `video_capture` for motion. For exact values, read properties from the Client datamodel with `execute_luau` (`datamodel_type = "Client"`, under `PlayerGui`). Watch the output for `[Juice]` warnings.
+4. Compare with the values above, fix, repeat. Stop after 3 rounds per effect.
+5. Stop Play before editing. Destroy the temporary `ScreenGui` when done and never call `save_place` on a test.
+
+## Juice code 1
+
+First part.
 
 ```lua
 -- Juice runtime. LocalScript inside the ScreenGui. Effects are attributes on GuiObjects
@@ -184,6 +282,13 @@ function FX.Smooth(b)
 	end)
 end
 
+```
+
+## Juice code 2
+
+Part 2 of 5, pasted right after part 1.
+
+```lua
 local function dim(b) -- default feel for a button with no Smooth and no hover/clicked state layers
 	local hd, pd, ps = A(b, "HoverDim", .8), A(b, "PressDim", .62), A(b, "PressScale", .985)
 	local list = {}
@@ -297,6 +402,13 @@ function FX.Ripple(b)
 	end)
 end
 
+```
+
+## Juice code 3
+
+Part 3 of 5, pasted right after part 2.
+
+```lua
 function FX.Magnet(b) -- leans toward the cursor inside MagnetRadius (design px); spring K 260, C 14
 	if not UIS.MouseEnabled then return end
 	local base, ox, oy, vx, vy, ax, ay = b.Position, 0, 0, 0, 0, 0, 0
@@ -420,6 +532,13 @@ local function emit(b)
 	end
 	if not beat then beat = RS.Heartbeat:Connect(stepBurst) end
 end
+```
+
+## Juice code 4
+
+Part 4 of 5, pasted right after part 3.
+
+```lua
 function FX.Burst(el)
 	local b = el:IsA("GuiButton") and el or el:FindFirstAncestorWhichIsA("GuiButton")
 	if b then b.Activated:Connect(function() emit(el) end)
@@ -554,6 +673,13 @@ function FX.Rays(el)
 		return 1 + A(el, "RaysPulse", 6) / 100 * (.5 + .5 * math.sin(e.t * 2)), e.ang
 	end)
 end
+```
+
+## Juice code 5
+
+Part 5 of 5, pasted right after part 4.
+
+```lua
 function FX.Shake(el)
 	local base = el.Position
 	loop(el, function(e)
@@ -617,95 +743,3 @@ end
 for _, d in gui:GetDescendants() do wire(d) end
 gui.DescendantAdded:Connect(function(d) task.defer(wire, d) end)
 ```
-
-## Effect attributes
-
-Set the effect attribute to `true`. Tunables are optional; the defaults are the tested feel. Sizes and distances are design px unless marked.
-
-| Effect | Trigger and motion | Tunables (default) |
-|---|---|---|
-| (none, button) | Default press when the button has no `Smooth`, no `hover`/`clicked` state layers and no `NoDim`: darkens its image, background and child images, presses scale slightly | `HoverDim` 0.8, `PressDim` 0.62, `PressScale` 0.985. Child images with `NoDim` or `State` are not dimmed |
-| `Smooth` | Button scale: hover up, press down, disabled back to 1. `Quad` Out, hover 0.15 s, press 0.08 s | `SmoothHover` 1.08, `SmoothPress` 0.9 |
-| `Up` | Hover lifts the element | `UpDist` 6, `UpTime` 0.12 |
-| `Turn` | Hover tilts the element, `Back` | `TurnAngle` -5, `TurnTime` 0.14 |
-| `Lean` | Tilts when its nearest ancestor button is hovered (icon on a card), `Back` | `LeanAngle` -8, `LeanTime` 0.14 |
-| `Color` | Hover colour on image, text or background (the card's hover when inside a button) | `HoverColor` (Color3, required), `ColorIn` 0.14, `ColorOut` 0.25 |
-| `Squish` | Press flattens `Size` to (1 + amp) x (1 - amp), `Back`; press takes a third of the time | `SquishAmp` 10 (%), `SquishTime` 0.18 |
-| `Ripple` | Circle grows from the click point to the farthest corner and fades. Clipped to the button and its `UICorner` | `RippleColor` white, `RippleOp` 0.4, `RippleTime` 0.45 |
-| `Magnet` | Mouse only. Inside the zone the element follows the cursor (pull x distance, max radius) with a spring (K 260, C 14) | `MagnetPull` 0.35, `MagnetRadius` 60 |
-| `Burst` | On `Activated` (or click on a non-button, or any change of the `BurstFire` attribute from code): particles fly out from the edge, pop in, shrink and fade. Child `ImageLabel` named `BurstImg` is the particle art (hide it); else round frames | `BurstCount` 12, `BurstTime` 0.6, `BurstDist` 0.6 (x min side), `BurstSize` 12, `BurstSizeMax` = size, `BurstColor`, `BurstAlpha` 0, `BurstShrink` true, `BurstSpin` false, `BurstSpinSpeed` 360, `BurstRandom` false (true: random edge points, staggered), `BurstW` (design width; sizes scale by real width / `BurstW`) |
-| `Gleam` | A light band sweeps across, waits, repeats. Text copies itself in white (stroke too); an image uses its white `Sheen` child. Two copies: soft halo and sharp core. Tilted -14 degrees unless the element is a thin strip | `GleamWidth` 0.22, `GleamSpeed` 0.8 (sweep seconds), `GleamCooldown` 2 |
-| `Pop` | Each time it becomes visible: scale from small to 1, `Back` | `PopFrom` 0.8, `PopTime` 0.3 |
-| `Cascade` | Each time it becomes visible: its visible children pop in one by one (layout order, then top to bottom, left to right), 0.35 s `Back` each | `CascadeGap` 70 (ms) |
-| `Pulse` | Idle breathing scale. Tiny elements get a bigger amp so the motion is visible (UI snaps to whole px) | `PulseSpeed` 1, `PulseAmp` 5 (%) |
-| `Jelly` | Idle sway: rotation sin wave plus a small scale wobble | `JellySpeed` 1.2, `JellyAmp` 3 (degrees) |
-| `Wiggle` | Every few seconds a 0.7 s decaying shake of the rotation | `WiggleEvery` 4, `WiggleAngle` 12 |
-| `Rays` | Constant spin plus a soft scale pulse (rays behind an item) | `RaysSpeed` 25 (degrees/s), `RaysPulse` 6 (%) |
-| `Shake` | Every few seconds a decaying position shake | `ShakeEvery` 3, `ShakeTime` 0.5, `ShakeAmp` 6 (screen px) |
-| `Glow` | Breathing outline on its own ring frame (a designed `UIStroke` stays untouched) | `GlowColor` white, `GlowSpeed` 0.8, `GlowSize` 12, `GlowSW`/`GlowSH` 1 (ring size vs element), `GlowRot` 0 |
-
-Button states and sounds (no effect attribute needed):
-- Child layers with attribute `State` = `default`, `hover`, `clicked` or `disabled` are shown only in that state. A button with `hover` or `clicked` layers gets no dim.
-- `HoverSound` and `ClickSound` (asset id number or `rbxassetid://` string) play with `SoundService:PlayLocalSound`.
-- `NoDim = true` on a button turns the default press off; on a child image it keeps that image undimmed.
-
-Good stacks: `Smooth` + `Gleam` (shop button), `Smooth` + `Burst` (buy), `Smooth` on the card + `Lean` on its icon, `Pop` + `Pulse` (reward), `Rays` behind + `Jelly` on the item, `Cascade` on a grid's parent. Avoid two `Position` effects (Up, Magnet, Shake) on one element.
-
-## Entrance and item effects
-
-Hand recipes. Write them in their own `LocalScript` next to the element. `p` is progress 0..1 (elapsed / T). Values in design px, multiplied by `px` like the runtime.
-
-**jump (icon hop on hover)**
-- Keyframes `{t, lift, squash, turn}`: `{0,0,0,0}`, `{.12,0,-amp,0}`, `{.44,1,amp*.15,1}`, `{.72,.12,amp*.5,.12}`, `{.84,0,-amp*.75,0}`, `{1,0,0,0}`. Smoothstep between keys.
-- Defaults: time 0.6 s, squash amp 7%, height 8, turn 0 degrees.
-- Each frame: `Position = base - (0, lift * height)`, `Size = base size x (1 - sq * 0.5, 1 + sq)`, `Rotation = base + turn * turnDeg`.
-- Triggered by the parent button's `MouseEnter`. The icon must be able to leave its frame: place it outside the clipped frame or turn `ClipsDescendants` off on its parent.
-
-**drop (falls in from above and bounces)**
-- Defaults: height `H` 160, time `T` 0.6 s, bounce 12%, squash 10%.
-- Fall for `Tf = 0.55 * T`: `y = -H * (1 - p²)` with `p = t / Tf`.
-- Land: 0.08 s squash, `Size` x (1 + sq, 1 - sq) and back.
-- Bounce: `y = -H * bounce * sin(π * min(1, r / Tb))` over the rest of the time.
-- Settle the squash with back-out, `c = 3.2 / 2.2`.
-- Skip `Pop` on an element that has drop.
-
-**reveal (swings open into place)**
-- Defaults: time 0.7 s, angle 35 degrees, direction 0, scale from 0.55.
-- `Rotation = base + A * e^(-5p) * cos(5πp)`. Scale with back-out, `c = 2.2`, from 0.55 to 1.
-
-**swing (hanging sign settles)**
-- Defaults: time 1.2 s, angle 20 degrees, count 4, scale from 0.5.
-- `Rotation = A * e^(-4p) * cos(p * 2π * count)`. Set `AnchorPoint` to (0.5, 0) so it hangs from the top.
-
-**pixels (twinkling cells over a panel)**
-- Defaults: white, alpha 0.35, cell 14, rate 8 per second.
-- Each tick pick a random cell on the grid, fade a square `Frame` in 0.14 s, hold 0.16 to 0.64 s, fade out 0.35 to 0.8 s, then destroy. Parent: a clipped full-size `Frame` on top of the panel.
-
-**spin (rays behind an item)**
-- Rays `ImageLabel` 126 x 126 behind the item.
-- `RunService.RenderStepped`: `Rotation = (Rotation + 40 * dt) % 360`. Verified smooth in Play at 40 degrees per second (30 to 45 works). The `Rays` attribute does the same at 25 with a pulse.
-
-**spring (item follows the pointer)**
-- Lucky block 163 x 164. Hover: `UIScale` 1.05 and `ImageColor3` (0.85, 0.85, 0.85). Leave: back to 1 and white.
-- While hovered, each frame: target tilt = `clamp((mouseX - centreX) / width * 20, -10, 10)`. Damp with `current += (target - current) * 0.15`. Target is 0 on leave. Use `UserInputService:GetMouseLocation()`.
-- The `Magnet` attribute is the position version with a real spring.
-
-**fall (pictures falling inside a card)**
-- Card 689 x 180, `ClipsDescendants = true`. Up to 4 source images, 12 copies in total, `ImageTransparency` 0.75.
-- Each copy starts above the top at a random X (staggered start up to 6 s) and tweens linearly to below the bottom in about 6 s, speed times 0.87 to 1.13. On `Completed`, respawn at the top.
-- Random size 30 to 60 px, random rotation -15 to 15. Verified in Play: 12 copies fall and stay clipped.
-
-## Shop layout and check loop
-
-Shop window notes:
-- Item cards with a price pill under them (coin icon plus number).
-- Multiplier badges (1x, 5x, 10x) and percent lock cards (5%, 15%, 20%).
-- Big premium title with `Gleam`. Rainbow premium card with fall inside.
-- Small gift button 40 x 40 with `Smooth`, and jump or `Lean` on the icon child.
-
-Check loop with Studio MCP:
-1. Build the UI under `StarterGui` in one temporary `ScreenGui` with `execute_luau` or `multi_edit`.
-2. Start Play with `start_stop_play`. Effects run only in Play.
-3. `screen_capture` for layout, `video_capture` for motion. For exact values, read properties from the Client datamodel with `execute_luau` (`datamodel_type = "Client"`, under `PlayerGui`). Watch the output for `[Juice]` warnings.
-4. Compare with the values above, fix, repeat. Stop after 3 rounds per effect.
-5. Stop Play before editing. Destroy the temporary `ScreenGui` when done and never call `save_place` on a test.

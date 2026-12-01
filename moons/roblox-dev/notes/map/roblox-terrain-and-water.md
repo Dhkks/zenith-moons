@@ -142,3 +142,65 @@ local function snapshot(): ({ [string]: any }, { [string]: any })
 end
 -- Restore loops L_KEYS / A_KEYS back onto Lighting and Atmosphere after preview/capture.
 ```
+
+## Terrain Painting Craft TerrainDetail Colormaps and Slope Repaint
+
+### Ground Palette Roles and `TerrainDetail` Slope Overrides
+Treat terrain paint as navigation UI first:
+- **Roles:** Main path = lighter/smoother (`Ground`, `Sand`, `Pavement`, `Cobblestone`); open play space = calm mid-value (`Grass`, `LeafyGrass`, `Snow`); edges/slopes = darker/busier (`Rock`, `Slate`, `Basalt`); hazards = high-contrast consistent semantics (`CrackedLava`, `Mud`, `Ice` — never decorative); landmarks = one accent (`Salt`, `Glacier`, custom variant).
+- **Discipline:** Cap at **`3–5` materials/view** and verify in grayscale (`screen_capture`) that paths read lighter than surroundings.
+- **`TerrainDetail` auto-slopes:** A terrain-override `MaterialVariant` holds up to three `TerrainDetail` children (top `+Y`, side horizontal, bottom `-Y`; one active per face). Pairing top `forest_ground_04` (`StudsPerTile 8–12`) with side `mossy_rock` (`StudsPerTile 12–16`, `Organic`) turns flats to grass and cliffs to rock automatically.
+- **Size & scope:** Size terrain maps to **`512x512`** (`256` distant sides)—terrain renders `512` per `8x8` studs (`2048` wastes `16x` memory). Overrides are global (affecting same-base Parts) unless using **Expanded Terrain** (`62` custom slots). Check `15°`/`30°`/`45°`/`60°` slopes on a test hill since exact blend angles are undocumented.
+
+### Hand Painting, Colormap Import, and `SetMaterialColor`
+- **Hand painting:** Brush `1–64` studs (Alt/Option picks material; Fill -> Replace swaps in a region). Block in big zones, wobble edges with a `1/3` brush (no straight edge `> 20` studs), then interleave tiny dabs. Paint wear in doorways/hollows/shorelines, paint `Ground`/`Rock` **under** props, keep blocky materials (`Brick`, `WoodPlanks`, `Concrete`, `Pavement`) off slopes (use meshes), and `CopyRegion`-snapshot before big solo passes (avoid concurrent Team Create edits).
+- **Colormap import:** `1 px = 4` studs, max `4096x4096`. Paint **hard, aliased** exact Roblox RGB index colors (Grass `[106,127,63]`, Water `[12,84,92]`, Snow `[195,199,218]`) as **PNG**—antialiasing/JPEG snap borders to wrong materials; touch up narrow paths after import.
+- **Colour grading:** `Terrain:SetMaterialColor(mat, color)` tints globally (`MaterialColors` isn't scriptable; `GetMaterialColor` errors on `Air`/`Water`). Keep luminance `> ~0.06` or textures crush flat. Lerp via `RunService.Heartbeat` (verify client-only isolation before local zone tints): `t = math.min(t + dt / secs, 1); terrain:SetMaterialColor(mat, from:Lerp(target, t))`.
+
+### Procedural Surface Repainting (`SolidMaterial` Channel Only)
+For large maps, repaint surface voxels via `execute_luau` by occupancy-gradient slope, world `Y`, and world-space `math.noise`. Writing **only `SolidMaterial`** through `WriteVoxelChannels` leaves shape and Shorelines water untouched (`RES = 4`, `CHUNK = 64` -> `262,144` voxels << `4,194,304` limit; test on a copy if Shorelines isn't upgraded). Protect hand-painted paths/hazards with a `REPAINTABLE` allow-list, yield `task.wait()` between chunks, and keep `RULES` in source control for deterministic re-runs (pad reads by 1 voxel if cliffs run along chunk edges).
+
+```lua
+--!strict
+-- Repaint surface SolidMaterial by slope, height, and world-space noise (shape & water untouched).
+local terrain = workspace.Terrain
+local RES, CHUNK = 4, 64
+local RULES = { cliff = 50, steep = 32, snowY = 220, beachY = 6, scale = 48, mix = 0.35 }
+local REPAINTABLE: { [Enum.Material]: boolean } = {
+	[Enum.Material.Grass] = true, [Enum.Material.LeafyGrass] = true, [Enum.Material.Ground] = true,
+	[Enum.Material.Rock] = true, [Enum.Material.Slate] = true, [Enum.Material.Sand] = true, [Enum.Material.Snow] = true,
+}
+
+local function pick(deg: number, y: number, n: number): Enum.Material
+	local s = n * RULES.mix * 15
+	if deg >= RULES.cliff + s then return Enum.Material.Slate
+	elseif deg >= RULES.steep + s then return Enum.Material.Rock
+	elseif y > RULES.snowY + s * 4 then return Enum.Material.Snow
+	elseif y < RULES.beachY + s * 0.5 then return Enum.Material.Sand
+	elseif n > 0.25 then return Enum.Material.LeafyGrass end
+	return Enum.Material.Grass
+end
+
+local function occAt(o: { { { number } } }, sz: Vector3, x: number, y: number, z: number): number
+	return if x < 1 or y < 1 or z < 1 or x > sz.X or y > sz.Y or z > sz.Z then 0 else o[x][y][z]
+end
+
+local function paintChunk(minCorner: Vector3): number
+	local r = Region3.new(minCorner, minCorner + Vector3.one * (CHUNK * RES)):ExpandToGrid(RES)
+	local ch = terrain:ReadVoxelChannels(r, RES, { "SolidMaterial", "SolidOccupancy" })
+	local mats, occ, sz, orig, nChg = ch.SolidMaterial, ch.SolidOccupancy, ch.Size, r.CFrame.Position - r.Size / 2, 0
+	for x = 1, sz.X do for y = 1, sz.Y do for z = 1, sz.Z do
+		if occ[x][y][z] > 0 and occAt(occ, sz, x, y + 1, z) < 1 and REPAINTABLE[mats[x][y][z]] then
+			local g = Vector3.new(occAt(occ, sz, x - 1, y, z) - occAt(occ, sz, x + 1, y, z),
+				occAt(occ, sz, x, y - 1, z) - occAt(occ, sz, x, y + 1, z), occAt(occ, sz, x, y, z - 1) - occAt(occ, sz, x, y, z + 1))
+			if g.Magnitude > 1e-3 then
+				local w = orig + Vector3.new(x - 0.5, y - 0.5, z - 0.5) * RES
+				local m = pick(math.deg(math.acos(math.clamp(g.Unit.Y, -1, 1))), w.Y, math.noise(w.X / RULES.scale, w.Z / RULES.scale, 7.31))
+				if m ~= mats[x][y][z] then mats[x][y][z] = m; nChg += 1 end
+			end
+		end
+	end end end
+	if nChg > 0 then terrain:WriteVoxelChannels(r, RES, { SolidMaterial = mats }) end
+	return nChg
+end
+```

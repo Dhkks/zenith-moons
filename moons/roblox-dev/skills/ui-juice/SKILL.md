@@ -35,7 +35,8 @@ Add shop-style button and window effects with one `LocalScript` named `Juice` th
 ## References
 
 - Button layers (300 x 100) and build rules: notes title="Ui-juice reference" section="Button construction"
-- Juice runtime code, stacking and limits: notes title="Ui-juice reference" section="Juice runtime"
+- Juice runtime setup, stacking and limits: notes title="Ui-juice reference" section="Juice runtime"
+- Juice runtime code, 5 parts pasted in order into one LocalScript: notes title="Ui-juice reference" section="Juice code 1" (then "Juice code 2" to "Juice code 5")
 - Every effect attribute with trigger, tunables and defaults: notes title="Ui-juice reference" section="Effect attributes"
 - Jump, drop, reveal, swing, pixels, spin, spring, fall: notes title="Ui-juice reference" section="Entrance and item effects"
 - Shop window layout and the Studio check loop: notes title="Ui-juice reference" section="Shop layout and check loop"
