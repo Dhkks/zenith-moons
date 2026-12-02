@@ -1,7 +1,7 @@
 {
   "id": "roblox-dev",
   "name": "Roblox Dev",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Roblox game production: Luau, UI/HUD, maps, VFX, SFX, 3D, animation.",
   "mcp": [
     "Roblox_Studio",
@@ -42,6 +42,7 @@
     ],
     "ui": [
       "figma-to-studio",
+      "ui-import-from-design-tools",
       "roblox-hud-and-world-ui",
       "roblox-ui-accessibility",
       "roblox-ui-kits-and-styles",
@@ -133,7 +134,7 @@
   "topics": {
     "code": "código, script, Luau, arquitetura de sistemas, API do engine, datastore, salvar dados, rede, RemoteEvent, física, raycast, performance, lag, otimização de código, bug, debug, anti-exploit, segurança, matemática, testes, QA, multiplayer, matchmaking, teleport, chat, serviços da plataforma",
     "gameplay": "gameplay, mecânica, combate, tiro, movimento, câmera, input, IA de NPC, inventário, crafting, sobrevivência, RPG, diálogo, cartas, puzzle, roguelike, rodadas, progressão, XP, pets, rebirth, personagem, veículos, carros, corridas, greybox, protótipo",
-    "ui": "UI, UX, interface, tela, menu, botão, janela, loja, inventário visual, Figma, kit de UI, estilo, animação de UI, tween, texto, tradução, acessibilidade",
+    "ui": "UI, UX, interface, tela, menu, botão, janela, loja, inventário visual, Figma, Photoshop, Affinity, Photopea, importar UI, ZIndex, escala, kit de UI, estilo, animação de UI, tween, texto, tradução, acessibilidade",
     "hud": "HUD, barra de vida, placar, contador, notificação, feedback, configurações, controles, qualidade de vida, QoL",
     "map": "mapa, cenário, terreno, água, level design, construção do mundo, worldbuilding, ambiente, popular o mapa, geração procedural de mundo, otimização do mapa",
     "design": "game design, ideia do jogo, escolher conceito, core loop, onboarding, tutorial, balanceamento, gênero, narrativa, história, lore, thumbnail, ícone do jogo, CTR, tendências, jogo 2D",

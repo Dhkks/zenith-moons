@@ -3,7 +3,7 @@ title: Figma-to-studio reference
 ---
 
 <!-- tldr:start -->
-Figma frame to Roblox UI that matches the design: bake all static art into Figma-rendered PNGs, never rebuild it with Frame/UIGradient/UIStroke; live instances only for changing text, bar fills, hit areas and suffix effects. Read nodes and render PNGs with the Figma REST API (`X-Figma-Token`, asked once, never stored), bake static layers per element, dedupe by hash, keep text live only when the font exists in Roblox, map layer-name suffixes to stackable `ui-juice` attributes run by one `Juice` LocalScript (with `DesignH` set), apply layer tags (bake control, buttons, panels, tabs, scroll, list, grid, textbox, live data), upload with `upload_image` from a local server, place with `UDim2` scale (baked images by `absoluteRenderBounds`), build simple solid shapes as native `Frame` + `UICorner`, put blocks in edge-anchored screen planes (fullscreen) or one centred plane, then run the Play check loop (3 rounds).
+Figma frame to Roblox UI that matches the design: bake all static art into Figma-rendered PNGs, never rebuild it with Frame/UIGradient/UIStroke; live instances only for text (when Roblox has the font), bar fills, hit areas and suffix effects. Read nodes and render PNGs with the Figma REST API (`X-Figma-Token`, asked once, never stored), bake static layers per element, dedupe by hash, keep text live (`TextScaled` + `UITextSizeConstraint` + `UIStroke`) when the font exists in Roblox, glows as white PNGs tinted by `ImageColor3`, ZIndex bands, map layer-name suffixes to stackable `ui-juice` attributes run by one `Juice` LocalScript (with `DesignH` set), apply layer tags (bake control, buttons, panels, tabs, scroll, list, grid, textbox, live data), upload with zenith's `roblox_upload_from_figma` (else `upload_image` from a local server), place with `UDim2` scale (baked images by `absoluteRenderBounds`), build simple solid shapes as native `Frame` + `UICorner`, put blocks in edge-anchored screen planes (fullscreen) or one centred plane, align against a 50% `Reference` render, run the Ultra Scale pass, then the Play check loop on desktop, phone, tablet and VGA (3 rounds).
 <!-- tldr:end -->
 
 ## Read and render
@@ -21,7 +21,10 @@ Why bake: Roblox UI has no blur, blend modes, multi-fill, inner shadow, layer ef
 
 | Element | Build as |
 |---|---|
-| Static art: panels, icons, frames, backgrounds, decorations, static text | Baked PNG in `ImageLabel` |
+| Static art: panels, icons, frames, backgrounds, decorations | Baked PNG in `ImageLabel` |
+| Static text in a Roblox font | Live `TextLabel` (`TextScaled`, `UITextSizeConstraint`, `UIStroke`), hidden for the render |
+| Stylized text (gradient, texture, warp) or a missing font | Baked PNG, after the user's yes |
+| Glow | White PNG (duplicate, fills white) tinted with `ImageColor3`, sibling under its piece, ZIndex -1 |
 | Simple shape: one solid fill, optional corner radius, no stroke, gradient, image, shadow or blend | Native `Frame`: `BackgroundColor3` and `BackgroundTransparency` from the fill, `UICorner` with `CornerRadius = UDim.new(radius / min(w, h), 0)`. Matches exactly and saves an upload |
 | Panel that must stretch | 9-slice PNG: `ScaleType.Slice`, `SliceCenter` from the corner inset (math in "Roblox Figma to UI reference") |
 | Button | Baked PNG in `ImageButton` (`AutoButtonColor = false`), press feel from ui-juice |
@@ -29,11 +32,11 @@ Why bake: Roblox UI has no blur, blend modes, multi-fill, inner shadow, layer ef
 | Bar or meter fill | Baked fill PNG at full track size with a `UIGradient`: `Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0,0), NumberSequenceKeypoint.new(0.5,0), NumberSequenceKeypoint.new(0.501,1), NumberSequenceKeypoint.new(1,1)})`, then `Offset = Vector2.new(value - 0.5, 0)` for value 0..1 (tweenable). Track and frame are separate baked PNGs. |
 | Layer with an effect suffix | Its own baked PNG with the Juice attribute set |
 
-Before the render, hide the live children (changing text, bar fill, suffix layers) in a duplicate of the frame, or render the parent and the children by separate node ids, so nothing appears twice. If the user cannot give a token, ask them to export each element from Figma (Export, PNG, 2x) into one folder named by layer.
+Before the render, hide the live children (text, bar fill, suffix layers) in a duplicate of the frame, or render the parent and the children by separate node ids, so nothing appears twice. If the user cannot give a token, ask them to export each element from Figma (Export, PNG, 2x) into one folder named by layer.
 
 ## Text, fonts and layout
 
-- Static text is baked with its element. Only changing text is a `TextLabel`.
+- Text in a Roblox font is a `TextLabel`, static or not: `TextScaled = true` with a `UITextSizeConstraint` (`MaxTextSize` = Figma size) so it shrinks on small screens. Only stylized text or a missing font is baked, after the user's yes.
 - Live text stays in the Figma font only if it exists in Roblox. Check with `execute_luau`: try `Font.new("rbxasset://fonts/families/<Family>.json")` or look the name up in `Enum.Font`.
 - Font missing: ask the user before using a substitute (table in "Roblox Figma to UI reference"). For digits only, a baked digit sheet (0-9) is an option.
 - Text always gets a black `UIStroke` (thickness 3) when it sits on art, as in ui-juice.
@@ -134,9 +137,10 @@ Bound text is always live, so the font rule applies. Show the tag list from step
 
 ## Upload
 
-State up front: uploads go to the signed-in Studio user's inventory, moderation can hold or reject art, and Roblox rate limits apply. Upload in small batches.
+State up front: uploads go to the chosen destination (the user's account or a group, `creator` argument of the zenith tools) or else to the signed-in Studio user's inventory, moderation can hold or reject art, and Roblox rate limits apply. Upload in small batches.
 
-Path order (upload spike):
+Path order:
+0. `roblox_upload_from_figma` (zenith gateway, listed when the user saved a Roblox destination): `file_key`, `frame_id` (the imported frame, never the page) and only that frame's baked `node_ids`, in one call. Nodes outside the frame come back as `error: fora do frame`. It renders, dedupes by hash and uploads, with no token or files in the chat, and returns node id -> `rbxassetid://<id>`. Hand-exported PNGs inside the project go through `roblox_upload_files` (`paths`). An `error: ...` value is a failed item: report it, never invent an id.
 1. `upload_image` (Studio MCP). Input must be an http(s) URL. Serve the PNGs from a local `http://127.0.0.1:<port>/` server (a one-line Node `http` server). Send all URLs in one batched call. It returns a URL to asset id map (`rbxassetid://...`). No API key needed.
 2. Open Cloud `POST /assets/v1/assets` through `open_cloud_invoke`. Only if the user approved the export directory in Studio Assistant Settings > MCP Permissions. Do not copy files elsewhere to get around the check. The result is an operation: poll `GET /assets/v1/operations/{id}` until `done`.
 3. Last fallback: the user uploads the PNGs in Asset Manager and tells the agent the ids. Map them by file name.
@@ -150,7 +154,7 @@ Verify each id before reporting success:
 
 1. Build the `ScreenGui` under `StarterGui`.
 2. `start_stop_play`. Effects run only in Play.
-3. `screen_capture` and compare with the Figma render (same frame, `scale=2`).
+3. `screen_capture` and compare with the Figma render (same frame, `scale=2`). Then phone, tablet and VGA emulation ("UI import reference", section "Check on devices").
 4. Fix position, size, text or missing images. Repeat. Stop after 3 rounds.
 5. Stop Play before editing. Destroy the temporary `ScreenGui` when done.
 
