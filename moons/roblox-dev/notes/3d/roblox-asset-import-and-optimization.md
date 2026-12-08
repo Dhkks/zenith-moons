@@ -103,4 +103,37 @@ def cost(obj):
         return {"tris": tris, "verts": len(me.vertices), "gpu_verts": len(keys), "mats": mats}
     finally: ev.to_mesh_clear()
 ```
+- **Run it in the open Blender (Blender MCP):** paste `cost` into `execute_blender_code` and end with `result = {o.name: cost(o) for o in bpy.context.scene.objects if o.type == "MESH"}`. Flag any mesh over its budget tier or `20,000` tris, or with `mats > 1`. Compare `gpu_verts` with `verts`: on a smooth-shaded asset, more than `~2x` means stray hard edges or UV seams; flat-shaded low poly sits near `3x` by design, so judge it by its tier budget. Fix in Blender before exporting.
 - **Studio mobile audit (`execute_luau`):** Group `MeshPart`s by `MeshId .. "|" .. (sa and "SA:"..sa.Name or "TX:"..TextureID.."|"..Material.Name)` to count total vs unique draw groups and singletons; flag `RenderFidelity == Precise`, `DoubleSided == true`, `0 < Transparency < 1`, `CastShadow == true` with `max(Size) < 2`, and `CanCollide == true` on `Decor`-attributed parts.
+
+## Play-Mode Asset Cost Check
+
+### Baseline vs With-Asset Measurement in Studio
+- **Goal:** measure what an asset really costs in a running game, as a before/after delta. Studio on a PC is not a phone and the editor adds overhead, so trust the delta, not the absolute FPS.
+- **Procedure (solo test place):** (1) `start_stop_play`, put the camera where the asset will be seen (`character_navigation`), run the sampler below with `execute_luau` (`Client`), read the `PERF` line with `get_console_output`, stop. (2) Place the asset at its real count (clone the uploaded mesh, never re-import). (3) Repeat at the same spot and report both lines.
+- **Sampler (`Client`, 5 s warm-up, 10 s window):**
+```lua
+local RunService, Stats = game:GetService("RunService"), game:GetService("Stats")
+local function read(f) local ok, v = pcall(f) return ok and v or -1 end
+task.wait(5)
+local dts, cpu, gpu, n = {}, 0, 0, 0
+local conn = RunService.RenderStepped:Connect(function(dt) table.insert(dts, dt) end)
+local t0 = os.clock()
+while os.clock() - t0 < 10 do
+	cpu += read(function() return Stats.RenderCPUFrameTime end)
+	gpu += read(function() return Stats.RenderGPUFrameTime end)
+	n += 1
+	task.wait(0.25)
+end
+conn:Disconnect()
+table.sort(dts)
+local function ms(p) return (dts[math.max(1, math.ceil(#dts * p))] or 0) * 1000 end
+print(("PERF p50_ms=%.2f p95_ms=%.2f fps=%.1f render_cpu=%.2f render_gpu=%.2f drawcalls=%d tris=%d instances=%d mem_mb=%.0f tex_mb=%.0f mesh_mb=%.0f"):format(
+	ms(0.5), ms(0.95), #dts / 10, cpu / n, gpu / n,
+	read(function() return Stats.SceneDrawcallCount end), read(function() return Stats.SceneTriangleCount end),
+	read(function() return Stats.InstanceCount end), read(function() return Stats:GetTotalMemoryUsageMb() end),
+	read(function() return Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag.GraphicsTexture) end),
+	read(function() return Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag.GraphicsMeshParts) end)))
+```
+- **Reading the delta:** `p95_ms` over `16.67` (60 FPS) or `33.3` (30 FPS) means hitches. FPS sits at the Studio cap when there is headroom, so watch `render_cpu`/`render_gpu`: the larger one is the bottleneck (see the Roblox Performance reference triage). A `drawcalls` jump much larger than the asset's unique draw groups means instancing broke (re-import, unique `SurfaceAppearance`, or per-copy colors). Big `tex_mb` growth points to `1024` textures that should be `512`; `tris` growth far above `count x tris` means `RenderFidelity` or streaming is not reducing it. `-1` = stat not readable in this context.
+- **Then the phone:** Studio deltas decide whether an asset is acceptable to try; the final check is still a real mid-range phone at lowest graphics for `10–15 min`.

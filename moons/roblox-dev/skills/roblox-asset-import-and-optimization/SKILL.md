@@ -25,10 +25,11 @@ Export clean GLB/FBX assets from Blender without scale, normal, or vertex-color 
 
 ## Workflow
 
-1. **Validate and export offline.** Run `A1–A18` geometry gates and mobile GPU-vertex estimates in Blender, verify `<= 20,000` tris and budget tier, and export GLB (`export_apply=True`, `export_vertex_color='ACTIVE'`) or FBX (`FBX_SCALE_UNITS`).
+1. **Validate and export offline.** Run `A1–A18` geometry gates and mobile GPU-vertex estimates in Blender (in the user's open Blender through the Blender MCP `execute_blender_code` when the Orbit has it), verify `<= 20,000` tris and budget tier, and export GLB (`export_apply=True`, `export_vertex_color='ACTIVE'`) or FBX (`FBX_SCALE_UNITS`).
 2. **Import or insert into Studio cleanly.** Import via Studio 3D Importer (`Scale Unit = Studs`, `Upload to Roblox = Off` while iterating, `Creator = group` for group games, `Merge Meshes = Off` for kits, explicit Name) or bring in published assets with `search_asset` / `insert_asset` (or prototype meshes/textures with `generate_mesh` / `generate_texture` / `upload_image`).
 3. **Normalize pivots, collisions, and flags via `execute_luau`.** Reset `PivotOffset`, set bottom-center `PrimaryPart.PivotOffset`, force `MeshPart.Color = Color3.new(1, 1, 1)` on vertex-colored/baked meshes, disable decor collisions and small shadows, and rebuild `CollisionFidelity` with `CreateMeshPartAsync` + `ApplyMesh` where needed.
 4. **Run Studio mobile audits and visual verification.** Execute read-only import and instancing audits with `execute_luau` (flagging `Scene` models, scale ratios outside `[0.02, 50]`, transparent colliders, `AlphaMode.Transparency` + `Transparency == 0`, unique draw groups, and `Precise` fidelity), inspect `512 px` close-ups and gameplay views with `screen_capture`, and walk-test doorways/colliders with `start_stop_play` and `video_capture`.
+5. **Measure the asset's frame cost in play.** Run the play-mode sampler before and after placing the asset at its real count (`start_stop_play`, `execute_luau` `Client`, `get_console_output`) and report frame ms, render CPU/GPU, draw calls, triangles, and texture memory deltas; never claim an asset is light without them.
 
 ## References
 
@@ -36,3 +37,4 @@ Export clean GLB/FBX assets from Blender without scale, normal, or vertex-color 
 - PivotOffset traps, CollisionFidelity rebuilds, and Studio post-import audit scripts: notes title="Roblox Asset Import and Optimization reference" section="Pivots Collisions and Studio Post-Import Audits"
 - Automated mesh QA gates A1-A18 (symmetry, seating, self-intersections, caps) and visual rubric V1-V9: notes title="Roblox Asset Import and Optimization reference" section="Automated Mesh Gates A1-A18 and Visual Rubric"
 - Mobile GPU/RAM cost hierarchy, budgets, instancing, skinned clusters, and audit scripts: notes title="Roblox Asset Import and Optimization reference" section="Mobile Mesh Optimization Instancing and Budgets"
+- Baseline vs with-asset play-mode sampler and how to read its deltas: notes title="Roblox Asset Import and Optimization reference" section="Play-Mode Asset Cost Check"
