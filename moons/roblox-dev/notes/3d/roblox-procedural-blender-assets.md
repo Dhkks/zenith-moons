@@ -3,7 +3,7 @@ title: Roblox Procedural Blender Assets reference
 ---
 
 <!-- tldr:start -->
-Headless Blender 5 Python procedural Roblox asset reference covering Blender 5.2 API breaks (compositor, Glare, Eevee, bmesh slot tagging, BSDF renames), procedural kit rules, SDF/QuadriFlow stylized creatures with Cycles EMIT painted gradients and rigs, flat-reference and concept-sheet creatures, chibi proportions, modular cabin/shop/tree/weapon recipes, reference-to-model manifest workflows, and Blender-built mesh VFX packs translated to Roblox.
+Headless Blender 5 Python procedural Roblox asset reference covering Blender 5.2 API breaks (compositor, Glare, Eevee, bmesh slot tagging, BSDF renames), procedural kit rules, SDF/QuadriFlow stylized creatures with Cycles EMIT painted gradients and rigs, flat-reference and concept-sheet creatures, chibi proportions, modular cabin/shop/tree/weapon recipes, reference-to-model manifest workflows, Blender-built mesh VFX packs translated to Roblox, layered-detail katanas (diamond tsuka wrap, rimmed tsuba, inlays), haori/kimono with real volume, Blender-painted patterns baked through Emission, and the R6/R15 rig reference file.
 <!-- tldr:end -->
 
 ## Blender 5 Headless Python Gotchas and Kit Rules
@@ -82,3 +82,62 @@ Headless Blender 5 Python procedural Roblox asset reference covering Blender 5.2
 ### Dash Presentation and Showcase-to-Roblox Translation
 - **R15 dash timing & Roblox mapping:** `48` frames @ `24 fps` (`~12` frames @ `60 fps` dash travel of `17` studs cubic ease-out, `0.35`-stud hop, `+22 deg` torso lean / `-22 deg` head counter-rotation). Map Blender layers to Roblox: depsgraph-baked afterimages (offset by `y - bake_y`) -> anchored tinted/`Highlight` clones; ribbons (`u^1.6` fade) -> `Beam`/`Trail`; speed lines (`1f` flash + `9f` fade) -> stretched particles; burst ring/shards/dust -> tweened mesh ring + `ParticleEmitter`s; dash light -> root `PointLight`; camera shake (`<= 0.18` studs) -> dashing player's client only.
 - **Showcase render caveats:** Blender `Object` coordinates are mesh-space pre-rotation (a disk rotated `90 deg` still has `Z = 0`). Volumetrics, polar vortex shaders, and `48k`-tri showcase gates do not transfer—rebuild mood with `Lighting` `Atmosphere`/`Bloom`/`DepthOfField`/`ColorCorrectionEffect`/`Neon`/`Beam`. Verify thumbnails at **`150 px` width**, lift darkest navy + subtle grain to prevent mobile compression banding, and never ship misleading Eevee renders that misrepresent live Roblox gameplay.
+
+## Layered-Detail Katanas and Weapon Hardware
+
+### Detail Is Stacked Geometry, Not a Flat Texture
+- **Rule:** every readable detail is its own raised or inset part layered on the base: wrap bands over the grip core, rim over the guard face, collar over the blade root, inlay strip over the blade flat. A smooth tube with a printed pattern fails the brief. Detail under `~0.03` studs of relief goes to a baked normal map; anything that changes the silhouette or casts a shadow at `10` studs is geometry.
+- **Never use photos, screenshots or downloaded images as textures.** Paint in Blender: procedural node materials (Noise, Voronoi, Wave, Checker, `Geometry > Pointiness`, AO) and Texture Paint strokes, then bake to maps (see the garment section for the bake recipe).
+- **Parts list (separate objects, `1 unit = 1 stud`, `+Z` up the blade, origin at grip center):** `Blade` (sweep a 6-point cross-section loop: mune spine, shinogi ridge, flats, edge, along a `sori` curve `x = sori * f^2`, taper width `25%`, pinch the last `8%` into the kissaki), `Hamon_Inlay` (a wavy strip `0.003` studs above each flat, Solidify `0.006`, own glow material), optional `Hi` groove (Boolean or inset along the spine), `Habaki` collar, `Seppa` washers both sides of the guard, `Tsuba`, `Fuchi` and `Kashira` end caps, `Tsuka_Core`, `Tsuka_Ito` wrap, optional `Menuki` ornaments under the wrap, `Saya` scabbard with `Koiguchi` mouth ring, `Kurikata` knob and `Sageo` cord.
+- **Stylized Roblox scale (R6 is `5` studs tall):** total `~4.5` studs, blade `3.2`, width `0.2`, thickness `0.06`, sori `0.12`; tsuka length `1.08`, radius `0.1` with oval section `x:y = 1 : 0.82` and a `6%` waist; tsuba radius `0.42`, thickness `0.07`.
+
+### Tsuba With Raised Rim and Recessed Face
+- Build the outline as a polar function (quatrefoil `r = R * (0.62 + 0.38 * |cos 2a| ^ 0.6)`, 48–64 points) or a 2D Bezier silhouette. Loft 8 rings: hole at face height, inner outline (`R - 0.05`) at face height, inner outline at rim height, outer outline at rim height, mirrored for the back. Face height `0.55x` rim height gives the inset panel with a raised border.
+- Add an angle-limited Bevel (`0.008`, 2 segments) + Weighted Normal. Engrave veins, petals or flames as curves converted to mesh and inset `0.01–0.015` into the face, never painted lines.
+
+### Tsuka Diamond Wrap (Verified in Blender 5.3)
+- Two opposite-handed helix sets, each with `starts = 2` (phase `pi` apart), `3` turns over the grip; the second hand sits `0.9 * t` further out so bands visibly overlap. The gaps between crossings are the diamond windows where the core (white `hishigami` color) shows. A single helix per hand reads as a coil, not diamonds (measured).
+- Ribbon profile: width `w = 0.085`, thickness `t = 0.016`, `h(u) = t * sqrt(1 - (2u)^4) * (0.8 + 0.2 * cos(6 pi u))` for two lengthwise grooves, plus one point `0.004` under the path to close it. `16` samples per turn. Measured cost: wrap `2,336` tris, whole test katana `9,428` (guard `3,264` at 64 points: drop to 48 points and 1 bevel segment for a `<= 6k` in-game hero weapon).
+
+```python
+def ito(bm, z0, length, r, turns=3, starts=2, w=0.085, t=0.016, oval=0.82):
+    for hand, lift in ((1, 0.0), (-1, 0.9 * t)):
+        for st in range(starts):
+            path, rad = [], []
+            for k in range(16 * turns + 1):
+                f = k / (16 * turns)
+                a = hand * 2 * math.pi * turns * f + 2 * math.pi * st / starts
+                rr = r * (1 - 0.06 * math.sin(math.pi * f)) + lift
+                path.append(Vector((rr * math.cos(a), oval * rr * math.sin(a), z0 + 0.04 + (length - 0.08) * f)))
+                rad.append(Vector((math.cos(a), math.sin(a) / oval, 0)).normalized())
+            rings = []
+            for k, (p, n) in enumerate(zip(path, rad)):
+                side = (path[min(k + 1, len(path) - 1)] - path[max(k - 1, 0)]).normalized().cross(n).normalized()
+                loop = [p + side * (u * w) + n * t * math.sqrt(max(0, 1 - (2 * u) ** 4)) * (0.8 + 0.2 * math.cos(6 * math.pi * u)) for u in (-0.5, -0.25, 0, 0.25, 0.5)]
+                rings.append(loop + [p - n * 0.004])
+            vs = [[bm.verts.new(q) for q in ring] for ring in rings]
+            for a_, b_ in zip(vs, vs[1:]):
+                for i in range(6):
+                    bm.faces.new((a_[i], a_[(i + 1) % 6], b_[(i + 1) % 6], b_[i]))
+```
+
+### Studio Delivery
+- Export each material group as its own mesh so colors and glow stay editable: metal hardware, blade, glow inlay (`Neon` or a bright `SurfaceAppearance`), wrap, core. Weld them to one `Handle` whose origin is the grip center; R6 `RightGripAttachment` sits at Right Arm `(0, -1, 0)`, so the hand closes around the upper third of the tsuka. Set `CanCollide = false` on all visual parts and use one Box hitbox for the blade.
+
+## Blender-Painted Garments and the Roblox Rig Reference
+
+### Rig Reference File (R6/R15 Male and Female `.blend`)
+- The user supplies the rig file; ask for its path and never copy it into a pack or a repo. Append it next to the work, never open it over the user's scene: `with bpy.data.libraries.load(path, link=False) as (src, dst): dst.collections = ["R6 Male"]` (also `R6 Female`, `R15 Male`, `R15 Female`), then link the collection, set `hide_select = True` and `display_type = "WIRE"` on its objects. Skip the author's leftover collections (`ND.*`, `ND._Utils`, `Text DELETE ME`).
+- What the common community file holds (measured): static meshes only, no armature and no weights; `1 unit = 1 stud`; all four rigs overlap at the origin, so show one at a time. Origin is the R6 torso area: torso `2 x 1 x 2` centered at `z = 0.45` (spans `-0.55` to `1.45`), head center `z = 1.95`, feet at `z = -2.55`. **Only the right arm and right leg exist** (at `-X`); add a Mirror modifier on X about the world origin for the left side. R15 parts are named `R15M_*` / `R15F_*` (`Up_Torso`, `Low_Torso`, `RArm_Top/Mid/Low`, `Leg_Top/Mid/Low`, `Head`). Render a front view once to confirm which side faces `-Y` before fitting anything.
+- Use it as a scale and fit mannequin: weapon grip at the R6 hand (`x = -1.5`, `z = -0.55`), garment shells offset from the torso and arms, collision checks against limbs. It has no cages, so it cannot validate R15 layered clothing; use the official Roblox cage templates for that (notes title="Roblox Avatars and UGC reference" section="Layered Clothing Pipeline Cages and WrapLayer").
+
+### Haori and Kimono With Real Volume
+- **R6 cannot wear layered clothing.** On R6 the garment is rigid accessories: a torso shell welded to `Torso` and one sleeve per arm welded to each arm (`Right/LeftShoulderAttachment` moves with the arm), so sleeves follow the swing. On R15 either the same rigid split or a caged layered garment.
+- **Build in layers, each its own mesh or material:** body shell (torso box offset `0.08` studs, open front gap `0.3`, length to mid-thigh), wide hanging sleeves (`1.3 x 1.1 x 1.6` boxes hanging from the shoulder line, mouth opening inset), collar band `eri` (`0.12` wide, `0.04` proud, running down both front edges and around the neck), hem band and sleeve cuffs (`0.03` proud), optional `himo` cord with two knot tassels, optional sash. Solidify the shell `0.04`, bevel open edges `0.01`.
+- **Folds are geometry:** add vertical edge loops and push `4–8` folds with a sine offset of `0.03–0.06` studs (deeper toward the hem), then Subdivision level 1 and Weighted Normal. For a softer drape, pin the shoulder vertex group and run a short Cloth simulation (`20–40` frames) against the rig mesh as a collision object, then apply. Keep each rigid piece `<= 4,000` tris.
+- **Emblems in relief:** draw a crest or dragon as a Curve, convert to mesh, extrude `0.01–0.02`, Shrinkwrap it onto the shell (`Project`, offset `0.005`), and give it its own material. Glow is a separate `Neon` part or a bright emissive material on that relief, not a painted glow.
+
+### Painting and Baking in Blender (No Image Prints)
+- Patterns come from node math on the UVs: checker `ichimatsu` = Checker Texture on scaled UVs; wave scales `seigaiha` = tile the UVs (`fract(uv * n)` with row offset `0.5` on odd rows), ring stripes from the distance to the tile's bottom-center, clipped by the circle; hemp leaf `asanoha` = mirrored triangle tiling via `fract` and `abs`; clouds and flames = Noise / Voronoi masks posterized with Color Ramp (Constant). Hand touches go in Texture Paint mode on the baked map.
+- Wear and depth: `Geometry > Pointiness` through a Color Ramp (`0.45 -> 0.6`) for edge highlight and cavity dirt, plus AO; fabric weave as a Wave/Noise Bump baked to a normal map.
+- **Bake through Emission.** Smart UV Project (`66 deg`, margin `0.02`) or seams, one image node active, Cycles `16–64` samples, margin `16 px`. Route the final color into an Emission shader and bake `EMIT` (Base Color, Roughness as grey, masks); bake `NORMAL` for the bump. **Measured trap:** baking `DIFFUSE` color on a metallic material returns an all-black map; the Emission route bakes correctly. Restore the Principled link after baking. Typical maps: `1024` Color, Normal, Roughness, Metalness into `SurfaceAppearance`, `MeshPart.Color` white.

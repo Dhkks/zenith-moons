@@ -32,6 +32,7 @@ Create compliant Marketplace UGC (rigid accessories, body bundles, emotes, layer
 
 ## References
 
+- R6 rigid garments (haori, kimono), the R6/R15 rig reference file, and Blender-painted patterns: notes title="Roblox Procedural Blender Assets reference" section="Blender-Painted Garments and the Roblox Rig Reference"
 - Rigid accessories, Normal/Slender/Classic bounds, R15 body bundles, emotes, and animation packs: notes title="Roblox Avatars and UGC reference" section="UGC Specs Accessories Body Bundles and Emotes"
 - Layered clothing specs, outer cage rules, Blender cage validator, skinning, and WrapLayer debugging: notes title="Roblox Avatars and UGC reference" section="Layered Clothing Pipeline Cages and WrapLayer"
 - Marketplace eligibility, upload fees/advances, dynamic floor revenue share, Limiteds, and purchase verification: notes title="Roblox Avatars and UGC reference" section="Marketplace Fees Dynamic Pricing Limiteds and Sales"

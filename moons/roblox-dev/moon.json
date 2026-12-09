@@ -1,7 +1,7 @@
 {
   "id": "roblox-dev",
   "name": "Roblox Dev",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Roblox game production: Luau, UI/HUD, maps, VFX, SFX, 3D, animation.",
   "mcp": [
     "Roblox_Studio",
@@ -139,7 +139,7 @@
     "hud": "HUD, barra de vida, placar, contador, notificação, feedback, configurações, controles, qualidade de vida, QoL",
     "map": "mapa, cenário, terreno, água, level design, construção do mundo, worldbuilding, ambiente, popular o mapa, geração procedural de mundo, otimização do mapa",
     "design": "game design, ideia do jogo, escolher conceito, core loop, onboarding, tutorial, balanceamento, gênero, narrativa, história, lore, thumbnail, ícone do jogo, CTR, tendências, jogo 2D",
-    "3d": "3D, modelo, modelagem, mesh, Blender, importar asset, direção de arte, assets visuais, avatar, UGC, acessório, voxel, low poly, estilizado",
+    "3d": "3D, modelo, modelagem, mesh, Blender, importar asset, direção de arte, assets visuais, avatar, UGC, acessório, voxel, low poly, estilizado, arma, espada, katana, tsuba, empunhadura, roupa, haori, kimono, rig R6, rig R15",
     "animation": "animação, animação de personagem, rig, rigging, R6, R15, keyframe, cutscene, cinemática, animação procedural",
     "vfx": "VFX, efeitos visuais, partículas, explosão, efeito de golpe, iluminação, lighting, pós-processamento, clima, chuva, neve",
     "sfx": "som, SFX, áudio, música, efeito sonoro",

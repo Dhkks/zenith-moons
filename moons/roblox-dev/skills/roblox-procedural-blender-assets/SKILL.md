@@ -1,6 +1,6 @@
 ---
 name: roblox-procedural-blender-assets
-description: Build procedural Roblox 3D assets in headless Blender 5 Python including kits, stylized creatures (SDF/QuadriFlow/painted gradients/rigs), flat-reference and concept-sheet creatures, chibi characters, modular buildings, props, trees, forged weapons, reference-image-to-model pipelines, and Blender-built mesh VFX packs. Use when writing headless Blender 5 bpy scripts, debugging Blender 5 API breaks, generating procedural Roblox models, or translating Blender VFX/renders to Studio.
+description: Build procedural Roblox 3D assets in headless Blender 5 Python including kits, stylized creatures (SDF/QuadriFlow/painted gradients/rigs), flat-reference and concept-sheet creatures, chibi characters, modular buildings, props, trees, forged weapons, layered-detail katanas, haori/kimono garments painted in Blender, reference-image-to-model pipelines, and Blender-built mesh VFX packs. Use when writing headless Blender 5 bpy scripts, debugging Blender 5 API breaks, generating procedural Roblox models, or translating Blender VFX/renders to Studio.
 ---
 
 # Roblox Procedural Blender Assets
@@ -12,10 +12,12 @@ Generate repeatable, gate-tested Roblox props, creatures, buildings, weapons, an
 - Writing headless Blender 5.x Python build scripts (avoiding Blender 5 compositor, Glare, Eevee, bmesh freed-slot, and Principled BSDF API gotchas).
 - Building procedural stylized creatures via SDF + surface nets + QuadriFlow + mirror + Cycles EMIT painted gradients, or voxel-remeshed low-poly creatures from flat reference/concept sheets.
 - Scripting parametric modular buildings (gable roof math, zero floating shells), stylized shop stands, tree sets, forged weapons, or iterative reference-image-to-Roblox-model loops.
+- Modeling katanas, swords, guards, wrapped grips, haori, kimono or other anime gear with stacked 3D detail on the R6/R15 rig reference.
 - Authoring procedural mesh VFX packs (slashes, bursts, fire auras, lightning, dash presentations) in Blender and porting them to client-side Roblox instances.
 
 ## Rules
 
+- **Detail is stacked geometry, color is painted in Blender.** Wraps, rims, collars, inlays, folds, collars and emblems are separate raised or inset parts over the base, never a smooth mesh with a pattern on it. Never put photos, screenshots or downloaded images on a model as textures: build patterns from node math and Texture Paint, then bake (through Emission for metallic parts).
 - **Never destroy a live Blender session and always use headless Blender 5 APIs.** Run `blender -b --factory-startup --python <script>.py`, seed RNG per asset/section, never call `read_factory_settings` on an open user scene, use `scene.compositing_node_group` (not removed `scene.node_tree`), and tag existing bmesh faces (`f.tag = True`) before `bm.from_mesh()` so freed-slot reuse never miscolors joined geometry.
 - **Avoid Blender 5.2 glTF multi-attribute and decimation traps.** Keep **exactly one** color attribute (`"Col"`) on a mesh during glTF colorway export (Blender 5.2 exports all `COLOR_0/1/...` slots). For Decimate vertex groups, use weights **`0.4–1.0`** (factor `2–5`), never `0` (weight `0` locks vertices!) and never invert.
 - **Keep procedural geometry smooth where required.** Smooth stylized creatures need a designed quad cage or QuadriFlow + Newton-projection + mirror (`0.0` symmetry error), not decimated triangle soup. Ensure thin fins/limbs have half-thickness **`>= 0.6x` quad edge length** (`~0.06–0.08` studs at `3–4k` tris on a `4`-stud body) or projection folds them.
@@ -32,6 +34,8 @@ Generate repeatable, gate-tested Roblox props, creatures, buildings, weapons, an
 
 ## References
 
+- Layered-detail katanas, rimmed tsuba, diamond tsuka wrap generator, and weapon delivery: notes title="Roblox Procedural Blender Assets reference" section="Layered-Detail Katanas and Weapon Hardware"
+- R6/R15 rig reference file, haori/kimono with real volume, procedural patterns, and Emission baking: notes title="Roblox Procedural Blender Assets reference" section="Blender-Painted Garments and the Roblox Rig Reference"
 - Blender 5 headless Python API gotchas and procedural model kit lessons: notes title="Roblox Procedural Blender Assets reference" section="Blender 5 Headless Python Gotchas and Kit Rules"
 - SDF/QuadriFlow stylized creatures, Cycles EMIT painted gradients, light rigs, and chibi rules: notes title="Roblox Procedural Blender Assets reference" section="Procedural Creatures SDF QuadriFlow and Painted Rigs"
 - Flat-reference low-poly quadruped and concept-sheet boss creature workflows: notes title="Roblox Procedural Blender Assets reference" section="Flat Reference and Concept-Sheet Creature Workflows"
