@@ -17,6 +17,7 @@ The build checks that every reference resolves and that no `##` section is over 
     npm test                          # validation and build tests
     node scripts/build.mjs --unsigned # tar.gz only, no index.json
     node scripts/build.mjs            # tar.gz + .sig + index.json in dist/
+    node scripts/publish.mjs          # test, mirror public files to origin/main, build, signed release (--dry-run to preview)
 
 Options: `--root <dir>` packs `<dir>/moons/*` and writes `<dir>/dist` (default: repo root).
 
