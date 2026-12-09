@@ -85,44 +85,47 @@ Headless Blender 5 Python procedural Roblox asset reference covering Blender 5.2
 
 ## Layered-Detail Katanas and Weapon Hardware
 
-### Detail Is Stacked Geometry, Not a Flat Texture
-- **Rule:** every readable detail is its own raised or inset part layered on the base: wrap bands over the grip core, rim over the guard face, collar over the blade root, inlay strip over the blade flat. A smooth tube with a printed pattern fails the brief. Detail under `~0.03` studs of relief goes to a baked normal map; anything that changes the silhouette or casts a shadow at `10` studs is geometry.
-- **Never use photos, screenshots or downloaded images as textures.** Paint in Blender: procedural node materials (Noise, Voronoi, Wave, Checker, `Geometry > Pointiness`, AO) and Texture Paint strokes, then bake to maps (see the garment section for the bake recipe).
-- **Parts list (separate objects, `1 unit = 1 stud`, `+Z` up the blade, origin at grip center):** `Blade` (sweep a 6-point cross-section loop: mune spine, shinogi ridge, flats, edge, along a `sori` curve `x = sori * f^2`, taper width `25%`, pinch the last `8%` into the kissaki), `Hamon_Inlay` (a wavy strip `0.003` studs above each flat, Solidify `0.006`, own glow material), optional `Hi` groove (Boolean or inset along the spine), `Habaki` collar, `Seppa` washers both sides of the guard, `Tsuba`, `Fuchi` and `Kashira` end caps, `Tsuka_Core`, `Tsuka_Ito` wrap, optional `Menuki` ornaments under the wrap, `Saya` scabbard with `Koiguchi` mouth ring, `Kurikata` knob and `Sageo` cord.
-- **Stylized Roblox scale (R6 is `5` studs tall):** total `~4.5` studs, blade `3.2`, width `0.2`, thickness `0.06`, sori `0.12`; tsuka length `1.08`, radius `0.1` with oval section `x:y = 1 : 0.82` and a `6%` waist; tsuba radius `0.42`, thickness `0.07`.
+### Stacked Geometry, Straight-First Arc, and Blade Anatomy
+- **Rule:** every silhouette detail is raised/inset geometry (wraps, rims, collars, rivets, inlays); sub-`0.03`-stud relief (micro-scratches, woven habaki, flat hamon) bakes to `1K` PBR (`ColorMap`, `RoughnessMap`, `MetalnessMap`, OpenGL `NormalMap`). Never use photos/downloads as textures: author via node math, Python `foreach_set` pixel masks (sharp anime stripes/saya clouds), or `FONT`-to-mesh kanji (`0.002` studs), then bake.
+- **Straight-first + ONE shared world-space arc:** build ALL parts straight along `+Z` (blade, habaki, seppa, tsuba, fuchi, tsuka, wraps, kashira, saya), then bend every vertex together on one circular arc centered at `TSUBA_Z`: `R = 1/(2*k)`, `theta = (z - TSUBA_Z)/R`, `y' = R - (R - y)*cos(theta)`, `z' = TSUBA_Z + (R - y)*sin(theta)`. **Measured trap:** never use per-object `SimpleDeform (BEND)` across separate parts—Blender normalizes angle per object bounding box and parts drift apart. Never leave the handle straight while bending only the blade.
+- **Blade (`1 unit = 1 stud`, `+Z` blade, `-Y` cutting edge, origin at grip center):** sweep 7-pt shinogi-zukuri profile (`mune`, upper flats, `shinogi`, `ha`), add a **`ha-machi`/`mune-machi` shoulder step** at the habaki seat (`f ~ 0.045`), taper width `16–22%`, and form an **asymmetric `kissaki`** (last `12%`: `mune` continues smoothly, `ha` sweeps up via `t^1.65`—never a symmetric spear tip). Set **`e.smooth = False` (`Mark Sharp`)** on `mune`, `shinogi`, and `ha` loops + `WeightedNormal(keep_sharp=True)`.
+- **Pre-bend UV trap:** store straight `(Y, Z)` in auxiliary `UVMap_Straight` so procedural wave hamons follow the curved edge, bake `1K` onto `[0, 1]` `UVMap`, then **delete `UVMap_Straight`** before export so only 1 UV set remains.
+- **Stylized R6 scale (`5`-stud avatar):** total `~4.6` studs, blade `3.35`, width `0.195–0.205`, thickness `0.052–0.06` (slight X/Y boost for blocky R6 arms), `k = 0.019`; tsuka `1.16–1.18`, oval `rx = 0.078–0.088`, `ry = 0.104–0.112`, `4.5–6%` waist; tsuba `R = 0.39–0.42`, thickness `0.048–0.068`.
 
-### Tsuba With Raised Rim and Recessed Face
-- Build the outline as a polar function (quatrefoil `r = R * (0.62 + 0.38 * |cos 2a| ^ 0.6)`, 48–64 points) or a 2D Bezier silhouette. Loft 8 rings: hole at face height, inner outline (`R - 0.05`) at face height, inner outline at rim height, outer outline at rim height, mirrored for the back. Face height `0.55x` rim height gives the inset panel with a raised border.
-- Add an angle-limited Bevel (`0.008`, 2 segments) + Weighted Normal. Engrave veins, petals or flames as curves converted to mesh and inset `0.01–0.015` into the face, never painted lines.
-
-### Tsuka Diamond Wrap (Verified in Blender 5.3)
-- Two opposite-handed helix sets, each with `starts = 2` (phase `pi` apart), `3` turns over the grip; the second hand sits `0.9 * t` further out so bands visibly overlap. The gaps between crossings are the diamond windows where the core (white `hishigami` color) shows. A single helix per hand reads as a coil, not diamonds (measured).
-- Ribbon profile: width `w = 0.085`, thickness `t = 0.016`, `h(u) = t * sqrt(1 - (2u)^4) * (0.8 + 0.2 * cos(6 pi u))` for two lengthwise grooves, plus one point `0.004` under the path to close it. `16` samples per turn. Measured cost: wrap `2,336` tris, whole test katana `9,428` (guard `3,264` at 64 points: drop to 48 points and 1 bevel segment for a `<= 6k` in-game hero weapon).
+### Tsuba Contrast and Modular Crossing-Ring Tsuka-Ito (Verified Blender 5.3)
+- **Tsuba:** thick beveled metallic rim (`Pointiness` highlight + `AO` crevices) around a **dark matte/satin recessed panel** reads hand-crafted even in low-poly. Loft 8 rings from a polar outline (mokko notched box, quatrefoil `r = R*(0.62 + 0.38*|cos 2a|^0.6)`, or 8-blade wind-pinwheel alternating `r_inner` valleys and skewed `r_outer` tips); face height `0.50–0.55x` rim height; tuck inner panel `<= 0.16 * R` under `Seppa`. Add `Bevel` (`0.0035–0.006`, 2 segs) + `Weighted Normal`, plus radial spokes or dark sockets + gold dome rivets.
+- **Modular crossing-ring tsuka-ito (replaces loose double helix):** a 2–3 turn helix leaves wide gaps. Sweep tight interlocking diagonal pleated rings `z(a) = zc +- 0.48 * unit_h * sin(a)` (or array 1 mirrored/subsurfed diamond unit at `Relative Offset 0.90–0.98`, `Mirror` above `Solidify`, hidden inner faces deleted). For 3-zone handles (e.g. white tape ends + central diamonds), use `12–14` flat cloth-tape bands (`0.0065 -> 0.0095`, not puffy rings) on the ends and `5` crossing-ring units in the middle.
 
 ```python
-def ito(bm, z0, length, r, turns=3, starts=2, w=0.085, t=0.016, oval=0.82):
-    for hand, lift in ((1, 0.0), (-1, 0.9 * t)):
-        for st in range(starts):
-            path, rad = [], []
-            for k in range(16 * turns + 1):
-                f = k / (16 * turns)
-                a = hand * 2 * math.pi * turns * f + 2 * math.pi * st / starts
-                rr = r * (1 - 0.06 * math.sin(math.pi * f)) + lift
-                path.append(Vector((rr * math.cos(a), oval * rr * math.sin(a), z0 + 0.04 + (length - 0.08) * f)))
-                rad.append(Vector((math.cos(a), math.sin(a) / oval, 0)).normalized())
-            rings = []
-            for k, (p, n) in enumerate(zip(path, rad)):
-                side = (path[min(k + 1, len(path) - 1)] - path[max(k - 1, 0)]).normalized().cross(n).normalized()
-                loop = [p + side * (u * w) + n * t * math.sqrt(max(0, 1 - (2 * u) ** 4)) * (0.8 + 0.2 * math.cos(6 * math.pi * u)) for u in (-0.5, -0.25, 0, 0.25, 0.5)]
-                rings.append(loop + [p - n * 0.004])
-            vs = [[bm.verts.new(q) for q in ring] for ring in rings]
-            for a_, b_ in zip(vs, vs[1:]):
-                for i in range(6):
-                    bm.faces.new((a_[i], a_[(i + 1) % 6], b_[(i + 1) % 6], b_[i]))
+def modular_diamond_ito(bm, z0, z1, n_diamonds, radii_fn, t=0.0155, a_segs=32):
+    uh = (z1 - z0) / n_diamonds
+    up = (-0.50, -0.33, -0.16, 0.0, 0.16, 0.33, 0.50)
+    pleat = lambda u: t * math.sqrt(max(0.0, 1.0 - (2*u)**4)) * (0.68 + 0.32*math.cos(6*math.pi*u))
+    for d in range(n_diamonds + 1):
+        zc = z0 + d * uh; rx, ry = radii_fn(zc)
+        for vs, lift in ((1.0, 0.0), (-1.0, 0.004)):
+            rings, bw, sl = [], uh * 0.56, uh * 0.48
+            for i in range(a_segs):
+                a = 2*math.pi*i/a_segs; ca, sa = math.cos(a), math.sin(a)
+                n = Vector((ca/rx, sa/ry, 0)).normalized()
+                zp = max(z0-0.002, min(z1+0.002, zc + vs*sl*sa))
+                an, ap = 2*math.pi*((i+1)%a_segs)/a_segs, 2*math.pi*((i-1)%a_segs)/a_segs
+                pn = Vector((rx*math.cos(an), ry*math.sin(an), max(z0-0.002, min(z1+0.002, zc+vs*sl*math.sin(an)))))
+                pp = Vector((rx*math.cos(ap), ry*math.sin(ap), max(z0-0.002, min(z1+0.002, zc+vs*sl*math.sin(ap)))))
+                side = (pn - pp).normalized().cross(n).normalized()
+                if side.z < 0: side = -side
+                b = Vector((rx*ca, ry*sa, zp)) + n*(0.004 + lift)
+                rings.append([bm.verts.new(q) for q in [b + side*(u*bw) + n*pleat(u) for u in up] + [b - n*0.003]])
+            m = len(rings[0])
+            for i in range(a_segs):
+                r0, r1 = rings[i], rings[(i+1)%a_segs]
+                for j in range(m): bm.faces.new((r0[j], r0[(j+1)%m], r1[(j+1)%m], r1[j]))
 ```
 
-### Studio Delivery
-- Export each material group as its own mesh so colors and glow stay editable: metal hardware, blade, glow inlay (`Neon` or a bright `SurfaceAppearance`), wrap, core. Weld them to one `Handle` whose origin is the grip center; R6 `RightGripAttachment` sits at Right Arm `(0, -1, 0)`, so the hand closes around the upper third of the tsuka. Set `CanCollide = false` on all visual parts and use one Box hitbox for the blade.
+### Forged Weapon PBR, 1K Baking, and Studio Delivery
+- **Forged metal:** `Pointiness` (`ColorRamp 0.48 -> 0.56`) edge tint + `AO` (`Distance 0.08`, multiply `0.45`) + `Noise` roughness (`0.18–0.36`, never mirror `0.0` or pure black `0,0,0`—use `0.022–0.04`). Woven `Habaki`: multiply `Wave (Z)` x `Wave (Y)` (`Scale ~60`) -> `Bump (0.40)` -> OpenGL Normal.
+- **1K split & bake:** Roblox downscales `2K` to `1K`; split hero weapons into 2 UV/material sets (`Blade` + `Handle/Guard`). Bake `Color`/`Roughness`/`Metalness` via **`Emission` (`EMIT`)** and `Normal` via **`NORMAL` Tangent OpenGL `+X/+Y/+Z`**, then pack, rewire, and remove auxiliary UV maps before GLB/FBX export.
+- **Studio delivery:** weld non-colliding `Massless` visual parts to grip-origin `Handle` (`RightGripAttachment` at Right Arm `(0, -1, 0)`) + one Box hitbox for the blade.
 
 ## Blender-Painted Garments and the Roblox Rig Reference
 
@@ -134,10 +137,32 @@ def ito(bm, z0, length, r, turns=3, starts=2, w=0.085, t=0.016, oval=0.82):
 ### Haori and Kimono With Real Volume
 - **R6 cannot wear layered clothing.** On R6 the garment is rigid accessories: a torso shell welded to `Torso` and one sleeve per arm welded to each arm (`Right/LeftShoulderAttachment` moves with the arm), so sleeves follow the swing. On R15 either the same rigid split or a caged layered garment.
 - **Build in layers, each its own mesh or material:** body shell (torso box offset `0.08` studs, open front gap `0.3`, length to mid-thigh), wide hanging sleeves (`1.3 x 1.1 x 1.6` boxes hanging from the shoulder line, mouth opening inset), collar band `eri` (`0.12` wide, `0.04` proud, running down both front edges and around the neck), hem band and sleeve cuffs (`0.03` proud), optional `himo` cord with two knot tassels, optional sash. Solidify the shell `0.04`, bevel open edges `0.01`.
-- **Folds are geometry:** add vertical edge loops and push `4–8` folds with a sine offset of `0.03–0.06` studs (deeper toward the hem), then Subdivision level 1 and Weighted Normal. For a softer drape, pin the shoulder vertex group and run a short Cloth simulation (`20–40` frames) against the rig mesh as a collision object, then apply. Keep each rigid piece `<= 4,000` tris.
+- **Folds are geometry:** add vertical and diagonal edge loops and push `4–8` **marked diagonal/triangular fold creases** running from the shoulder/underarm down to the hem (`0.03–0.06` studs, deeper toward the hem—not just gentle sine ripples), then Subdivision level 1 and Weighted Normal. Split left/right torso halves by UV/material for asymmetric anime haori (e.g. repeating brocade/pattern on one half, large emissive crest or dragon on the other). For a softer drape, pin the shoulder vertex group and run a short Cloth simulation (`20–40` frames) against the rig mesh as a collision object, then apply. Keep each rigid piece `<= 4,000` tris.
 - **Emblems in relief:** draw a crest or dragon as a Curve, convert to mesh, extrude `0.01–0.02`, Shrinkwrap it onto the shell (`Project`, offset `0.005`), and give it its own material. Glow is a separate `Neon` part or a bright emissive material on that relief, not a painted glow.
 
 ### Painting and Baking in Blender (No Image Prints)
 - Patterns come from node math on the UVs: checker `ichimatsu` = Checker Texture on scaled UVs; wave scales `seigaiha` = tile the UVs (`fract(uv * n)` with row offset `0.5` on odd rows), ring stripes from the distance to the tile's bottom-center, clipped by the circle; hemp leaf `asanoha` = mirrored triangle tiling via `fract` and `abs`; clouds and flames = Noise / Voronoi masks posterized with Color Ramp (Constant). Hand touches go in Texture Paint mode on the baked map.
 - Wear and depth: `Geometry > Pointiness` through a Color Ramp (`0.45 -> 0.6`) for edge highlight and cavity dirt, plus AO; fabric weave as a Wave/Noise Bump baked to a normal map.
 - **Bake through Emission.** Smart UV Project (`66 deg`, margin `0.02`) or seams, one image node active, Cycles `16–64` samples, margin `16 px`. Route the final color into an Emission shader and bake `EMIT` (Base Color, Roughness as grey, masks); bake `NORMAL` for the bump. **Measured trap:** baking `DIFFUSE` color on a metallic material returns an all-black map; the Emission route bakes correctly. Restore the Principled link after baking. Typical maps: `1024` Color, Normal, Roughness, Metalness into `SurfaceAppearance`, `MeshPart.Color` white.
+
+## Blender 5.3 Asset QA Gate and Cycles Baking
+
+### Mandatory Pre-Export QA Gate (Numbers + Visual Inspection)
+- Never assume a generated or edited mesh is correct—run automated checks AND visually inspect renders (side ortho, 3/4 hero, close-ups of joints/wraps, and exploded or per-object-color views) before delivering. Fix every error before export.
+- **Automated mesh checks & fixes:**
+  - `zfighting` / `back_to_back`: offset overlapping shells `>= 0.002–0.005` studs along normal or delete hidden touching faces (avoids bake artifacts and wasted tris).
+  - `floating` shells: BVH connectivity check (`0` unintended detached islands).
+  - `inside_out_islands` / negative scale: run `transform_apply(rotation=True, scale=True)` (negative scale flips normals on export) and `bmesh.ops.recalc_face_normals`.
+  - `nonmanifold_edges` / `wire_edges` / `boundary_edges`: `delete_loose`, fill/cap open holes before baking (open holes corrupt `AO` and `Curvature`).
+  - `degenerate_faces` / `duplicate_verts`: `dissolve_degenerate(dist=1e-4)` and `remove_doubles(dist=1e-4)`.
+  - `uv_maps`: verify `>= 1` UVMap in `[0, 1]`, delete auxiliary pre-bake UVs (e.g. `UVMap_Straight`), and verify evaluated post-modifier tris `<= 20,000`/mesh.
+
+### High-to-Low and Procedural Cycles Baking Rules
+- **UV & triangulation rules:** every hard edge on a baked low-poly mesh must be a UV seam (never put a sharp edge inside a UV island). Offset mirrored/stacked UV islands by **`+1.0` in U** during baking so they don't overwrite each other (they still sample `[0, 1]` at runtime). Pad UV islands `>= 8–12 px` at target resolution. Triangulate the low-poly identically to export before baking normals.
+- **Exploded bake & rays:** for multi-part assemblies (katana blade/habaki/tsuba/tsuka), either bake per `_LP`/`_HP` pair or temporarily **explode matching pairs** along an axis so neighboring parts never project onto each other. Set ray `extrusion = ~2%` of the low-poly diagonal and `max_ray_distance = 2 * extrusion`; on thin blades or sharp concave corners where uniform extrusion misses or ghosts, bake with an inflated **Cage** copy of the low-poly mesh.
+- **Color spaces & sample counts:**
+  - `ColorMap` / `ID`: `sRGB`, baked via `EMIT` override (`16` samples).
+  - `RoughnessMap` / `MetalnessMap`: `Non-Color`, baked via `EMIT` override (`16` samples).
+  - `NormalMap`: `Non-Color`, Tangent space, **OpenGL `+X/+Y/+Z`** (`16` samples).
+  - `AO`: `Non-Color`, `64–128` samples (high-poly only, no ground unless contact AO is wanted).
+  - `Curvature`: `Non-Color`, `0.5` = flat (white convex, dark concave; drives forged edge wear).
