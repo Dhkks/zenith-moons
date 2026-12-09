@@ -35,6 +35,7 @@ Generate repeatable, gate-tested Roblox props, creatures, buildings, weapons, an
 ## References
 
 - Layered-detail katanas, rimmed tsuba, diamond tsuka wrap generator, and weapon delivery: notes title="Roblox Procedural Blender Assets reference" section="Layered-Detail Katanas and Weapon Hardware"
+- Complete tested katana + saya generator to adapt (shared arc, pinwheel tsuba, crossing-ring ito, 1K bakes, complete and divided GLB export); read every code part in order: notes title="Roblox Katana Reference Generator" section="How to Use the Katana Reference Generator"
 - Automated Asset QA gate, exploded baking, ray extrusion/cage, and PBR map color spaces: notes title="Roblox Procedural Blender Assets reference" section="Blender 5.3 Asset QA Gate and Cycles Baking"
 - R6/R15 rig reference file, haori/kimono with real volume, procedural patterns, and Emission baking: notes title="Roblox Procedural Blender Assets reference" section="Blender-Painted Garments and the Roblox Rig Reference"
 - Blender 5 headless Python API gotchas and procedural model kit lessons: notes title="Roblox Procedural Blender Assets reference" section="Blender 5 Headless Python Gotchas and Kit Rules"
