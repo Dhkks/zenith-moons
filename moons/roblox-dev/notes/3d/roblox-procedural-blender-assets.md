@@ -86,40 +86,43 @@ Headless Blender 5 Python procedural Roblox asset reference covering Blender 5.2
 ## Layered-Detail Katanas and Weapon Hardware
 
 ### Stacked Geometry, Straight-First Arc, and Blade Anatomy
-- **Rule:** every silhouette detail is raised/inset geometry (wraps, rims, collars, rivets, inlays); sub-`0.03`-stud relief (micro-scratches, woven habaki, flat hamon) bakes to `1K` PBR (`ColorMap`, `RoughnessMap`, `MetalnessMap`, OpenGL `NormalMap`). Never use photos/downloads as textures: author via node math, Python `foreach_set` pixel masks (sharp anime stripes/saya clouds), or `FONT`-to-mesh kanji (`0.002` studs), then bake.
-- **Straight-first + ONE shared world-space arc:** build ALL parts straight along `+Z` (blade, habaki, seppa, tsuba, fuchi, tsuka, wraps, kashira, saya), then bend every vertex together on one circular arc centered at `TSUBA_Z`: `R = 1/(2*k)`, `theta = (z - TSUBA_Z)/R`, `y' = R - (R - y)*cos(theta)`, `z' = TSUBA_Z + (R - y)*sin(theta)`. **Measured trap:** never use per-object `SimpleDeform (BEND)` across separate parts—Blender normalizes angle per object bounding box and parts drift apart. Never leave the handle straight while bending only the blade.
-- **Blade (`1 unit = 1 stud`, `+Z` blade, `-Y` cutting edge, origin at grip center):** sweep 7-pt shinogi-zukuri profile (`mune`, upper flats, `shinogi`, `ha`), add a **`ha-machi`/`mune-machi` shoulder step** at the habaki seat (`f ~ 0.045`), taper width `16–22%`, and form an **asymmetric `kissaki`** (last `12%`: `mune` continues smoothly, `ha` sweeps up via `t^1.65`—never a symmetric spear tip). Set **`e.smooth = False` (`Mark Sharp`)** on `mune`, `shinogi`, and `ha` loops + `WeightedNormal(keep_sharp=True)`.
-- **Pre-bend UV trap:** store straight `(Y, Z)` in auxiliary `UVMap_Straight` so procedural wave hamons follow the curved edge, bake `1K` onto `[0, 1]` `UVMap`, then **delete `UVMap_Straight`** before export so only 1 UV set remains.
-- **Stylized R6 scale (`5`-stud avatar):** total `~4.6` studs, blade `3.35`, width `0.195–0.205`, thickness `0.052–0.06` (slight X/Y boost for blocky R6 arms), `k = 0.019`; tsuka `1.16–1.18`, oval `rx = 0.078–0.088`, `ry = 0.104–0.112`, `4.5–6%` waist; tsuba `R = 0.39–0.42`, thickness `0.048–0.068`.
+- **Rule:** silhouette detail = raised/inset geometry (wraps, rims, collars, rivets); sub-`0.03`-stud relief (micro-scratches, habaki weave, flat hamon) = baked `1K` PBR (`Color`, `Roughness`, `Metalness`, OpenGL `Normal`). Never use photos as textures: author via node math, `foreach_set` pixel masks (saya stripes/lightning), or `FONT`-to-mesh kanji (`cd.resolution_u = 3`, `0.002` studs).
+- **Straight-first + ONE shared world-space arc:** build ALL parts straight on `+Z`, then bend every vertex on one arc at `TSUBA_Z`: `R = 1/(2*k)`, `theta = (z - TSUBA_Z)/R`, `y' = R - (R - y)*cos(theta)`, `z' = TSUBA_Z + (R - y)*sin(theta)`. **Trap:** never use per-object `SimpleDeform (BEND)` (each object normalizes by its own bounds and drifts apart); never leave the handle straight.
+- **Blade (`1 unit = 1 stud`, `+Z` blade, `-Y` edge, grip-center origin):** 7-pt shinogi-zukuri profile, `ha-machi`/`mune-machi` shoulder at `f ~ 0.045`, `16–22%` width taper, **asymmetric `kissaki`** (last `12%`: `mune` smooth, `ha` sweeps up `t^1.65`). Set `e.smooth = False` (`Mark Sharp`) on `mune`/`shinogi`/`ha` + `WeightedNormal(keep_sharp=True)`. Store pre-bend `(Y, Z)` in `UVMap_Straight` for curved hamon baking, then **delete `UVMap_Straight`** before export (keep 1 `UVMap` in `[0,1]`).
+- **R6 scale (`5`-stud avatar):** total `~4.6`, blade `3.35`, width `0.195–0.205`, thickness `0.052–0.06`, `k = 0.019`; tsuka `1.16–1.18`, oval `0.080 x 0.106`, `5%` waist; tsuba `R = 0.39–0.42`, thickness `0.048–0.068`.
 
-### Tsuba Contrast and Modular Crossing-Ring Tsuka-Ito (Verified Blender 5.3)
-- **Tsuba:** thick beveled metallic rim (`Pointiness` highlight + `AO` crevices) around a **dark matte/satin recessed panel** reads hand-crafted even in low-poly. Loft 8 rings from a polar outline (mokko notched box, quatrefoil `r = R*(0.62 + 0.38*|cos 2a|^0.6)`, or 8-blade wind-pinwheel alternating `r_inner` valleys and skewed `r_outer` tips); face height `0.50–0.55x` rim height; tuck inner panel `<= 0.16 * R` under `Seppa`. Add `Bevel` (`0.0035–0.006`, 2 segs) + `Weighted Normal`, plus radial spokes or dark sockets + gold dome rivets.
-- **Modular crossing-ring tsuka-ito (replaces loose double helix):** a 2–3 turn helix leaves wide gaps. Sweep tight interlocking diagonal pleated rings `z(a) = zc +- 0.48 * unit_h * sin(a)` (or array 1 mirrored/subsurfed diamond unit at `Relative Offset 0.90–0.98`, `Mirror` above `Solidify`, hidden inner faces deleted). For 3-zone handles (e.g. white tape ends + central diamonds), use `12–14` flat cloth-tape bands (`0.0065 -> 0.0095`, not puffy rings) on the ends and `5` crossing-ring units in the middle.
+### Tsuba Contrast and Airtight Folded-Cloth `Tsuka-Ito` (Verified Blender 5.3)
+- **Tsuba:** thick beveled metallic rim (`Pointiness` + `AO`) framing a **dark matte/satin recessed panel** reads hand-crafted in low-poly. Loft 8 rings from polar outline (mokko, quatrefoil, hexagon, or 8-blade pinwheel); face `0.50–0.55x` rim height; tuck inner panel `<= 0.16 * R` under `Seppa`. Add `Bevel` (`0.0035–0.005`, 2 segs) + `Weighted Normal`.
+- **Airtight folded-cloth `Tsuka-Ito`:** helices and tilted crossing rings leak core color along the `+Y/-Y` spine edges. Build a **continuous airtight pleated cloth shell** across `su in [0, 1]` (`0` = `+X/-X` flat, `1` = `+Y/-Y` spine) where `z_edge` opens ONLY for `su < 0.62` (diamond or blade-pointing `+Z` triangle windows) and closes 100% airtight for `su >= 0.62`, tucking cutout borders to `-0.001` studs with `auto_sharp_deg = None`. For triangle handles (Zenitsu), add a rounded cuff at `z_base` and point apex toward `+Z`. For 3-zone handles (Sanemi), use `12–14` flat tape bands on ends + `5` airtight diamonds in middle.
 
 ```python
-def modular_diamond_ito(bm, z0, z1, n_diamonds, radii_fn, t=0.0155, a_segs=32):
-    uh = (z1 - z0) / n_diamonds
-    up = (-0.50, -0.33, -0.16, 0.0, 0.16, 0.33, 0.50)
-    pleat = lambda u: t * math.sqrt(max(0.0, 1.0 - (2*u)**4)) * (0.68 + 0.32*math.cos(6*math.pi*u))
-    for d in range(n_diamonds + 1):
-        zc = z0 + d * uh; rx, ry = radii_fn(zc)
-        for vs, lift in ((1.0, 0.0), (-1.0, 0.004)):
-            rings, bw, sl = [], uh * 0.56, uh * 0.48
-            for i in range(a_segs):
-                a = 2*math.pi*i/a_segs; ca, sa = math.cos(a), math.sin(a)
-                n = Vector((ca/rx, sa/ry, 0)).normalized()
-                zp = max(z0-0.002, min(z1+0.002, zc + vs*sl*sa))
-                an, ap = 2*math.pi*((i+1)%a_segs)/a_segs, 2*math.pi*((i-1)%a_segs)/a_segs
-                pn = Vector((rx*math.cos(an), ry*math.sin(an), max(z0-0.002, min(z1+0.002, zc+vs*sl*math.sin(an)))))
-                pp = Vector((rx*math.cos(ap), ry*math.sin(ap), max(z0-0.002, min(z1+0.002, zc+vs*sl*math.sin(ap)))))
-                side = (pn - pp).normalized().cross(n).normalized()
-                if side.z < 0: side = -side
-                b = Vector((rx*ca, ry*sa, zp)) + n*(0.004 + lift)
-                rings.append([bm.verts.new(q) for q in [b + side*(u*bw) + n*pleat(u) for u in up] + [b - n*0.003]])
-            m = len(rings[0])
-            for i in range(a_segs):
-                r0, r1 = rings[i], rings[(i+1)%a_segs]
-                for j in range(m): bm.faces.new((r0[j], r0[(j+1)%m], r1[(j+1)%m], r1[j]))
+def airtight_diamond_ito(bm, z0, z1, n_dia, radii_fn, t=0.0145, us=10, vs=8):
+    uh = (z1 - z0) / n_dia
+    def pt(zv, a, lift):
+        rx, ry = radii_fn(zv); ca, sa = math.cos(a), math.sin(a)
+        n = Vector((ca/rx, sa/ry, 0)).normalized()
+        return Vector((rx*ca, ry*sa, zv)) + n*lift
+    for d in range(n_dia):
+        za, zb = z0 + d*uh, z0 + (d+1)*uh; zm = 0.5*(za + zb)
+        for sx in (1.0, -1.0):
+            for ys in (1.0, -1.0):
+                for zd in (-1.0, 1.0):
+                    ze, grid = (zb if zd > 0 else za), []
+                    for iu in range(us + 1):
+                        su = iu / us; sa = ys * su; ca = sx * math.sqrt(max(0.0, 1.0 - sa*sa)); ang = math.atan2(sa, ca)
+                        td = max(0.0, 1.0 - su/0.62); z_ed = zm + zd*(uh*0.36*td); row = []
+                        for iv in range(vs + 1):
+                            sv = iv / vs; zv = z_ed + (ze - z_ed)*sv
+                            er = math.sin(min(1.0, sv*5.0)*math.pi*0.5) if td > 0 else 1.0
+                            st = 0.80 + 0.20*math.sin(min(1.0, (1.0-sv)*3.5)*math.pi*0.5)
+                            pl = 0.90 + 0.10*math.cos(4.0*math.pi*sv - math.pi)
+                            h = t*(0.18 + 0.82*er*st)*pl + (0.0018 if zd*ys > 0 else 0.0)
+                            row.append(bm.verts.new(pt(zv, ang, 0.002 + h)))
+                        grid.append(row)
+                    for iu in range(us):
+                        for iv in range(vs):
+                            q = (grid[iu][iv], grid[iu+1][iv], grid[iu+1][iv+1], grid[iu][iv+1])
+                            bm.faces.new(q if sx*ys*zd > 0 else list(reversed(q)))
 ```
 
 ### Forged Weapon PBR, 1K Baking, and Studio Delivery
