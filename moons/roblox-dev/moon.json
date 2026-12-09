@@ -1,7 +1,7 @@
 {
   "id": "roblox-dev",
   "name": "Roblox Dev",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Roblox game production: Luau, UI/HUD, maps, VFX, SFX, 3D, animation.",
   "mcp": [
     "Roblox_Studio",

@@ -125,7 +125,7 @@ def modular_diamond_ito(bm, z0, z1, n_diamonds, radii_fn, t=0.0155, a_segs=32):
 ### Forged Weapon PBR, 1K Baking, and Studio Delivery
 - **Forged metal:** `Pointiness` (`ColorRamp 0.48 -> 0.56`) edge tint + `AO` (`Distance 0.08`, multiply `0.45`) + `Noise` roughness (`0.18–0.36`, never mirror `0.0` or pure black `0,0,0`—use `0.022–0.04`). Woven `Habaki`: multiply `Wave (Z)` x `Wave (Y)` (`Scale ~60`) -> `Bump (0.40)` -> OpenGL Normal.
 - **1K split & bake:** Roblox downscales `2K` to `1K`; split hero weapons into 2 UV/material sets (`Blade` + `Handle/Guard`). Bake `Color`/`Roughness`/`Metalness` via **`Emission` (`EMIT`)** and `Normal` via **`NORMAL` Tangent OpenGL `+X/+Y/+Z`**, then pack, rewire, and remove auxiliary UV maps before GLB/FBX export.
-- **Studio delivery:** weld non-colliding `Massless` visual parts to grip-origin `Handle` (`RightGripAttachment` at Right Arm `(0, -1, 0)`) + one Box hitbox for the blade.
+- **Studio delivery:** deliver complete (`<weapon>_complete.glb`) + divided (`parts/*.glb`) exports (see QA/Baking section for the white-mesh procedural trap); weld non-colliding `Massless` parts to grip-origin `Handle` (`RightGripAttachment` at Right Arm `(0, -1, 0)`) + one Box hitbox for the blade.
 
 ## Blender-Painted Garments and the Roblox Rig Reference
 
@@ -166,3 +166,4 @@ def modular_diamond_ito(bm, z0, z1, n_diamonds, radii_fn, t=0.0155, a_segs=32):
   - `NormalMap`: `Non-Color`, Tangent space, **OpenGL `+X/+Y/+Z`** (`16` samples).
   - `AO`: `Non-Color`, `64–128` samples (high-poly only, no ground unless contact AO is wanted).
   - `Curvature`: `Non-Color`, `0.5` = flat (white convex, dark concave; drives forged edge wear).
+- **White-mesh glTF/FBX export trap & dual delivery:** Blender's glTF/FBX exporter **drops unbaked procedural nodes** (`Noise`, `Wave`, `Pointiness`, `AO`, `Mix`) linked to `Principled BSDF`, turning those parts **plain white `(1,1,1)`** in Roblox Studio. Before exporting, every material MUST use either baked `TEX_IMAGE` maps OR clean scalar `Base Color`/`Roughness`/`Metallic` with zero procedural links. Deliver **both** a complete assembled GLB (`<asset>_complete.glb`, ready for one-click Studio `Import 3D` -> `Model` with `MeshPart` + `SurfaceAppearance` children) **and** divided modular GLBs (`parts/*.glb`) + `textures_1k/*.png` for reference and reuse.
