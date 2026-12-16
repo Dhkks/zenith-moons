@@ -85,13 +85,13 @@ test("build --unsigned writes tar.gz, no index", () => {
   rmSync(r, { recursive: true });
 });
 
-test("build without key fails, no index", () => {
+test("build without the moons key fails even with the updater key set, no index", () => {
   const r = root();
-  const env = { ...process.env };
-  delete env.TAURI_SIGNING_PRIVATE_KEY;
+  const env = { ...process.env, TAURI_SIGNING_PRIVATE_KEY: "updater-key" };
+  delete env.ZENITH_MOONS_SIGNING_KEY;
   const p = spawnSync(process.execPath, [build, "--root", r], { encoding: "utf8", env });
   assert.notEqual(p.status, 0);
-  assert.match(p.stderr, /TAURI_SIGNING_PRIVATE_KEY not set/);
+  assert.match(p.stderr, /ZENITH_MOONS_SIGNING_KEY not set/);
   assert.ok(!existsSync(join(r, "dist", "index.json")));
   rmSync(r, { recursive: true });
 });

@@ -11,7 +11,11 @@ const ri = args.indexOf("--root");
 const root = resolve(ri >= 0 ? args[ri + 1] : join(dirname(fileURLToPath(import.meta.url)), ".."));
 const fail = (m) => { console.error(m); process.exit(1); };
 
-if (!unsigned && !process.env.TAURI_SIGNING_PRIVATE_KEY) fail("TAURI_SIGNING_PRIVATE_KEY not set (use --unsigned to skip signing)");
+const moonsKey = process.env.ZENITH_MOONS_SIGNING_KEY;
+const moonsKeyPassword = process.env.ZENITH_MOONS_SIGNING_KEY_PASSWORD;
+const plainEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(TAURI|ZENITH_MOONS)_SIGNING_/.test(name)));
+const signerEnv = { ...plainEnv, TAURI_SIGNING_PRIVATE_KEY: moonsKey, ...(moonsKeyPassword !== undefined ? { TAURI_SIGNING_PRIVATE_KEY_PASSWORD: moonsKeyPassword } : {}) };
+if (!unsigned && !moonsKey) fail("ZENITH_MOONS_SIGNING_KEY not set: publish.mjs reads ~/.tauri/zenith-moons.key (use --unsigned to skip signing)");
 
 const moonsDir = join(root, "moons");
 const ids = existsSync(moonsDir) ? readdirSync(moonsDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name) : [];
@@ -30,10 +34,10 @@ for (const id of ids) {
   const m = JSON.parse(readFileSync(join(src, "moon.json"), "utf8"));
   const file = `${m.id}-${m.version}.tar.gz`;
   const out = join(dist, file); // tar gets a relative path (cwd = pack dir): GNU tar reads "C:" as a remote host
-  const t = spawnSync("tar", ["-czf", relative(src, out), "."], { stdio: "inherit", cwd: src, env: { ...process.env, COPYFILE_DISABLE: "1" } });
+  const t = spawnSync("tar", ["-czf", relative(src, out), "."], { stdio: "inherit", cwd: src, env: { ...plainEnv, COPYFILE_DISABLE: "1" } });
   if (t.status !== 0) fail(`tar failed for ${id}`);
   if (!unsigned) {
-    const s = spawnSync(`npx --yes @tauri-apps/cli@2.12.5 signer sign "${out}"`, { shell: true, stdio: "inherit" });
+    const s = spawnSync(`npx --yes @tauri-apps/cli@2.12.5 signer sign "${out}"`, { shell: true, stdio: "inherit", env: signerEnv });
     if (s.status !== 0 || !existsSync(out + ".sig")) fail(`signing failed for ${id}`);
   }
   entries.push(indexEntry(m, file, statSync(out).size, BASE));
