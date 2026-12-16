@@ -3,7 +3,7 @@ title: Ui-juice reference
 ---
 
 <!-- tldr:start -->
-Native Roblox UI juice with no plugin: one `LocalScript` named `Juice` in the `ScreenGui` reads boolean attributes on any `GuiObject` (Smooth, Up, Turn, Lean, Color, Squish, Ripple, Magnet, Burst, Gleam, Pop, Cascade, Pulse, Jelly, Wiggle, Rays, Shake, Glow) and runs them. Effects stack: each owns one `UIScale` channel (scale = product) or one rotation key (rotation = sum). Tunables are attributes with design-px values scaled by `DesignH`. Buttons with no Smooth and no state layers get a default dim press. Entrance and item motions (jump, drop, reveal, swing, pixels, spin, spring, fall) are hand recipes with exact maths. Also the 300 x 100 layered button build and the shop check loop.
+Native Roblox UI juice with no plugin: one `LocalScript` named `Juice` in the `ScreenGui` reads boolean attributes on any `GuiObject` (Smooth, Up, Turn, Lean, Color, Squish, Ripple, Magnet, Burst, Gleam, Pop, Cascade, Pulse, Jelly, Wiggle, Rays, Shake, Glow, Spin, Flow, Stroke, Fall) and runs them. Effects stack: each owns one `UIScale` channel (scale = product) or one rotation key (rotation = sum). Tunables are attributes with design-px values scaled by `DesignH`. Buttons with no Smooth and no state layers get a default dim press. Entrance and item motions (jump, drop, reveal, swing, pixels, spring) are hand recipes with exact maths. Also the 300 x 100 layered button build and the shop check loop.
 <!-- tldr:end -->
 
 ## Button construction
@@ -46,7 +46,7 @@ Limits:
 - The idle loops run on one `RenderStepped`. Burst particles run on `Heartbeat` only while particles live (max 240 in total).
 - Shortcut: burst particles are created and destroyed, not pooled. Pool them if a screen fires bursts many times per second.
 
-Tested in Studio Play (Client datamodel, temporary `ScreenGui`): all 18 effects wired with no error. Sampled: Smooth channel 1.08 hover, 0.9 press, 1 rest while Pulse ran on the same `UIScale`; dim background x0.8 hover, x0.62 press, press scale 0.985; Squish 176 x 54 from 160 x 60 and back; ripple reached the farthest corner and faded; state layers switched; Burst made 12 particles and cleaned up after 0.8 s; Gleam made 2 copies; Lean -8 degrees on card hover; Jelly, Rays, Glow, Shake, Pop and Cascade moved and settled.
+Tested in Studio Play (Client datamodel, temporary `ScreenGui`): all 18 effects wired with no error. Sampled: Smooth channel 1.08 hover, 0.9 press, 1 rest while Pulse ran on the same `UIScale`; dim background x0.8 hover, x0.62 press, press scale 0.985; Squish 176 x 54 from 160 x 60 and back; ripple reached the farthest corner and faded; state layers switched; Burst made 12 particles and cleaned up after 0.8 s; Gleam made 2 copies; Lean -8 degrees on card hover; Jelly, Rays, Glow, Shake, Pop and Cascade moved and settled. Spin, Flow, Stroke and Fall (Studio Edit view, same functions on a test loop, Heartbeat): Spin 135 degrees after 1.5 s at 90; Stroke gradient 67.5 degrees at 45, stroke colour set to white; Flow `FlowBands` 3 gave 7 keypoints and `Offset` 0.25 at 1.5 s; Fall had 9 of 12 copies moving, clipped; Stroke without a `UIStroke` errored as designed. A `ClipsDescendants` frame clipped a rotated child to a square-cornered box; a `CanvasGroup` with `UICorner` did not clip in Edit view (not checked in Play).
 
 The runtime is split into 5 sections, "Juice code 1" to "Juice code 5", to fit the notes reader. Paste the code blocks of all 5 in order, with nothing between them, into one `LocalScript` named `Juice`.
 
@@ -75,13 +75,17 @@ Set the effect attribute to `true`. Tunables are optional; the defaults are the 
 | `Rays` | Constant spin plus a soft scale pulse (rays behind an item) | `RaysSpeed` 25 (degrees/s), `RaysPulse` 6 (%) |
 | `Shake` | Every few seconds a decaying position shake | `ShakeEvery` 3, `ShakeTime` 0.5, `ShakeAmp` 6 (screen px) |
 | `Glow` | Breathing outline on its own ring frame (a designed `UIStroke` stays untouched) | `GlowColor` white, `GlowSpeed` 0.8, `GlowSize` 12, `GlowSW`/`GlowSH` 1 (ring size vs element), `GlowRot` 0 |
+| `Spin` | Constant rotation about the centre (sunburst, gear, loader). Inside a rounded mask: `CanvasGroup` + `UICorner` (check it clips in Play), else a `ClipsDescendants` frame inset by 0.3 x the radius | `SpinSpeed` 90 (degrees/s, negative = counter-clockwise) |
+| `Flow` | Moving gradient bands on the fill, the outline or both. Animates the element's own `UIGradient` if it has one, else adds bands (multiply: they only darken) | `FlowOn` Fill (Stroke, Both), `FlowMode` Move (Rotate), `FlowSpeed` 0.5 (cycles/s), `FlowSpin` 180, `FlowWidth` 1, `FlowBands` 1 (1 to 8), `FlowColor1` white, `FlowColor2` (0.65, 0.65, 0.65) |
+| `Stroke` | Moving gradient inside an existing `UIStroke` (error without one); the stroke colour becomes the gradient | `StrokeMode` Rotate (Move), `StrokeSpin` 45, `StrokeSpeed` 0.35, `StrokeWidth` 1, `StrokeBands` 1, `StrokeColor1` stroke colour, `StrokeColor2` 1.6 x brighter |
+| `Fall` | Copies of a hidden child `FallImg` (else of the element itself) fall through it on a loop; sets `ClipsDescendants` | `FallCount` 12, `FallTime` 6, `FallAlpha` 0.75, `FallMin` 30, `FallMax` 60, `FallTilt` 15, `FallSpin` 0 (degrees/s) |
 
 Button states and sounds (no effect attribute needed):
 - Child layers with attribute `State` = `default`, `hover`, `clicked` or `disabled` are shown only in that state. A button with `hover` or `clicked` layers gets no dim.
 - `HoverSound` and `ClickSound` (asset id number or `rbxassetid://` string) play with `SoundService:PlayLocalSound`.
 - `NoDim = true` on a button turns the default press off; on a child image it keeps that image undimmed.
 
-Good stacks: `Smooth` + `Gleam` (shop button), `Smooth` + `Burst` (buy), `Smooth` on the card + `Lean` on its icon, `Pop` + `Pulse` (reward), `Rays` behind + `Jelly` on the item, `Cascade` on a grid's parent. Avoid two `Position` effects (Up, Magnet, Shake) on one element.
+Good stacks: `Smooth` + `Gleam` (shop button), `Smooth` + `Burst` (buy), `Smooth` on the card + `Lean` on its icon, `Pop` + `Pulse` (reward), `Rays` behind + `Jelly` on the item, `Cascade` on a grid's parent. Avoid two `Position` effects (Up, Magnet, Shake) on one element. Spin adds to the rotation like Jelly, so `Spin` + `Lean` work together.
 
 ## Entrance and item effects
 
@@ -115,7 +119,7 @@ Hand recipes. Write them in their own `LocalScript` next to the element. `p` is 
 
 **spin (rays behind an item)**
 - Rays `ImageLabel` 126 x 126 behind the item.
-- `RunService.RenderStepped`: `Rotation = (Rotation + 40 * dt) % 360`. Verified smooth in Play at 40 degrees per second (30 to 45 works). The `Rays` attribute does the same at 25 with a pulse.
+- `RunService.RenderStepped`: `Rotation = (Rotation + 40 * dt) % 360`. Verified smooth in Play at 40 degrees per second (30 to 45 works). The `Spin` attribute does this (`SpinSpeed` 40); `Rays` adds a pulse.
 
 **spring (item follows the pointer)**
 - Lucky block 163 x 164. Hover: `UIScale` 1.05 and `ImageColor3` (0.85, 0.85, 0.85). Leave: back to 1 and white.
@@ -125,7 +129,7 @@ Hand recipes. Write them in their own `LocalScript` next to the element. `p` is 
 **fall (pictures falling inside a card)**
 - Card 689 x 180, `ClipsDescendants = true`. Up to 4 source images, 12 copies in total, `ImageTransparency` 0.75.
 - Each copy starts above the top at a random X (staggered start up to 6 s) and tweens linearly to below the bottom in about 6 s, speed times 0.87 to 1.13. On `Completed`, respawn at the top.
-- Random size 30 to 60 px, random rotation -15 to 15. Verified in Play: 12 copies fall and stay clipped.
+- Random size 30 to 60 px, random rotation -15 to 15. Verified in Play: 12 copies fall and stay clipped. The `Fall` attribute runs this recipe.
 
 ## Shop layout and check loop
 
@@ -711,6 +715,73 @@ function FX.Glow(el) -- breathing stroke on its own ring, so a designed UIStroke
 	end)
 end
 
+function FX.Spin(el)
+	loop(el, function(e, dt)
+		e.ang = ((e.ang or 0) + A(el, "SpinSpeed", 90) * dt) % 360
+		return nil, e.ang
+	end)
+end
+local function bands(c0, c1, n) -- c0 c1 c0 ... so the mirrored move has no seam
+	local k = {}
+	for i = 0, n * 2 do table.insert(k, ColorSequenceKeypoint.new(i / (n * 2), i % 2 == 0 and c0 or c1)) end
+	return ColorSequence.new(k)
+end
+local function animGrad(el, host, pre, mode, rot, move, c0, c1)
+	local g = host:FindFirstChildOfClass("UIGradient")
+	if not g then
+		g = Instance.new("UIGradient")
+		g.Color = bands(A(el, pre .. "Color1", c0), A(el, pre .. "Color2", c1), math.clamp(A(el, pre .. "Bands", 1), 1, 8))
+		g.Parent = host
+	end
+	local r0 = g.Rotation
+	mode = A(el, pre .. "Mode", mode)
+	loop(el, function(e)
+		if mode == "Rotate" then g.Rotation = (r0 + e.t * A(el, pre .. "Spin", rot)) % 360 return end
+		local p = (e.t * A(el, pre .. "Speed", move)) % 2
+		g.Offset = Vector2.new(((p < 1 and p or 2 - p) - .5) * A(el, pre .. "Width", 1), 0)
+	end)
+end
+local WHITE, GREY = Color3.new(1, 1, 1), Color3.new(.65, .65, .65)
+function FX.Flow(el) -- moving gradient on the fill, the outline or both (FlowOn)
+	local on = A(el, "FlowOn", "Fill")
+	if on ~= "Stroke" then animGrad(el, el, "Flow", "Move", 180, .5, WHITE, GREY) end
+	if on ~= "Fill" then
+		local s = el:FindFirstChildOfClass("UIStroke")
+		assert(s, "FlowOn " .. on .. " needs a UIStroke")
+		animGrad(el, s, "Flow", "Move", 180, .5, WHITE, GREY)
+	end
+end
+function FX.Stroke(el) -- moving gradient inside an existing outline
+	local s = el:FindFirstChildOfClass("UIStroke")
+	assert(s, "needs a UIStroke")
+	local c = s.Color
+	s.Color = WHITE
+	animGrad(el, s, "Stroke", "Rotate", 45, .35, c, Color3.new(math.min(c.R * 1.6, 1), math.min(c.G * 1.6, 1), math.min(c.B * 1.6, 1)))
+end
+function FX.Fall(el) -- copies of FallImg (or of the element) fall inside it
+	local src = el:FindFirstChild("FallImg") or el
+	assert(src:IsA("ImageLabel") or src:IsA("ImageButton"), "needs an image or a FallImg child")
+	if src ~= el then src.Visible = false end
+	el.ClipsDescendants = true
+	local T, k, lo, hi = A(el, "FallTime", 6), px(el), A(el, "FallMin", 30), A(el, "FallMax", 60)
+	local tilt, spin = A(el, "FallTilt", 15), A(el, "FallSpin", 0)
+	local function drop(c, first)
+		local s, x, t = (lo + (hi - lo) * math.random()) * k, math.random(), T * (.87 + math.random() * .26)
+		c.Size, c.Position, c.Rotation = UDim2.fromOffset(s, s), UDim2.new(x, 0, 0, -s), (math.random() * 2 - 1) * tilt
+		local m = TS:Create(c, TweenInfo.new(t, Enum.EasingStyle.Linear), {Position = UDim2.new(x, 0, 1, 0), Rotation = c.Rotation + spin * t})
+		m.Completed:Once(function() if c.Parent then drop(c) end end)
+		task.delay(first and math.random() * T or 0, function() if c.Parent then m:Play() end end)
+	end
+	for _ = 1, A(el, "FallCount", 12) do
+		local c = Instance.new("ImageLabel")
+		c.Name, c.BackgroundTransparency, c.Image, c.ScaleType = "FallBit", 1, src.Image, Enum.ScaleType.Fit
+		c.ImageRectOffset, c.ImageRectSize = src.ImageRectOffset, src.ImageRectSize
+		c.ImageTransparency, c.ZIndex = A(el, "FallAlpha", .75), src.ZIndex
+		c.Parent = el
+		drop(c, true)
+	end
+end
+
 local sounds = {}
 local function play(id)
 	if id == 0 or id == "" then return end
@@ -720,8 +791,8 @@ local function play(id)
 	SS:PlayLocalSound(s)
 end
 
-local NAMES = {"Smooth", "Squish", "Up", "Turn", "Lean", "Color", "Ripple", "Magnet", "Burst", "Gleam", "Pop", "Cascade", "Pulse", "Jelly", "Wiggle", "Rays", "Shake", "Glow"}
-local SKIP = {GleamShine = true, BurstBit = true, GlowRing = true, Ripple = true}
+local NAMES = {"Smooth", "Squish", "Up", "Turn", "Lean", "Color", "Ripple", "Magnet", "Burst", "Gleam", "Pop", "Cascade", "Pulse", "Jelly", "Wiggle", "Rays", "Shake", "Glow", "Spin", "Flow", "Stroke", "Fall"}
+local SKIP = {GleamShine = true, BurstBit = true, GlowRing = true, Ripple = true, FallBit = true}
 local done = setmetatable({}, {__mode = "k"})
 local function wire(el)
 	if done[el] or not el:IsA("GuiObject") or SKIP[el.Name] then return end

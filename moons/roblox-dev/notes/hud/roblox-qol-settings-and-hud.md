@@ -204,6 +204,7 @@ end
 - **UI scale (`0.8–1.3`, default `1.0`)**: Place one `UIScale` per `ScreenGui` root tagged `PlayerUIScale` **inside the template** (so `ResetOnSpawn` keeps the tag). Multiply `baseScale() * userScale` (`math.clamp(viewportY / 900, 0.6, 1.4) * user`) rather than nesting `UIScale`s. Anchor corner widgets at their hugging corner (`AnchorPoint (1, 1)` for bottom-right) so growth goes inward, preview live while dragging, and re-check safe areas.
 - **Hide HUD**: Toggle `Enabled` on `ScreenGui`s tagged `HudLayer` (optionally hiding `Enum.CoreGuiType.PlayerList`). Exempt `HudCritical` (low-health warnings, attack telegraphs, modals). Keep a faded touch "Show HUD" button in a corner, bind a gamepad button, and keep Settings reachable.
 - **Compact mode**: Implement as a layout variant via a root `Compact` attribute, **not** by shrinking scale—collapse 6–8 side buttons into 3–4 + a "More" drawer, merge currency into one row, shorten quest text, and shrink/toggle the minimap. Auto-suggest compact on first launch when `ViewportSize.Y < 500` with a one-time notice.
+- **Imported button kits**: kit buttons sized for 1080 p draw at about a third on a phone (a 100 px button is 35 px, 20 px labels are 7 px). In compact mode swap labelled buttons for their icon-only versions, keep tap targets at 48 px or more, and give every button the game can switch off (buy, rebirth, claim) a disabled look. Import rules: "Figma-to-studio reference", section "Kit sheets, names and states".
 
 ### Colour-blind palettes, PreferredTextSize, and 3-device tooltips
 

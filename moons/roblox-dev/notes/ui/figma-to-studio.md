@@ -3,7 +3,7 @@ title: Figma-to-studio reference
 ---
 
 <!-- tldr:start -->
-Figma frame to Roblox UI that matches the design: bake all static art into Figma-rendered PNGs, never rebuild it with Frame/UIGradient/UIStroke; live instances only for text (when Roblox has the font), bar fills, hit areas and suffix effects. Read nodes and render PNGs with the Figma REST API (`X-Figma-Token`, asked once, never stored), bake static layers per element, dedupe by hash, keep text live (`TextScaled` + `UITextSizeConstraint` + `UIStroke`) when the font exists in Roblox, glows as white PNGs tinted by `ImageColor3`, ZIndex bands, map layer-name suffixes to stackable `ui-juice` attributes run by one `Juice` LocalScript (with `DesignH` set), apply layer tags (bake control, buttons, panels, tabs, scroll, list, grid, textbox, live data), upload with zenith's `roblox_upload_from_figma` (else `upload_image` from a local server), place with `UDim2` scale (baked images by `absoluteRenderBounds`), build simple solid shapes as native `Frame` + `UICorner`, put blocks in edge-anchored screen planes (fullscreen) or one centred plane, align against a 50% `Reference` render, run the Ultra Scale pass, then the Play check loop on desktop, phone, tablet and VGA (3 rounds).
+Figma frame to Roblox UI that matches the design: bake all static art into Figma-rendered PNGs, never rebuild it with Frame/UIGradient/UIStroke; live instances only for text (when Roblox has the font), bar fills, hit areas and suffix effects. Read nodes and render PNGs with the Figma REST API (`X-Figma-Token`, asked once, never stored), bake static layers per element, dedupe by hash, keep text live (`TextScaled` + `UITextSizeConstraint` + `UIStroke`) when the font exists in Roblox, glows as white PNGs tinted by `ImageColor3`, ZIndex bands, map layer-name suffixes (the Framewisp tag set, `_spin`, `_flow`, `_stroke`, `_fall` included) to stackable `ui-juice` attributes run by one `Juice` LocalScript (with `DesignH` set), mask groups with an animated child as a `CanvasGroup`, `_stroke` layers as native outlined `Frame`s, apply layer tags (bake control, buttons, panels, tabs, scroll, list, grid, textbox, live data), upload with zenith's `roblox_upload_from_figma` (else `upload_image` from a local server), place with `UDim2` scale (baked images by `absoluteRenderBounds`), build simple solid shapes as native `Frame` + `UICorner`, put blocks in edge-anchored screen planes (fullscreen) or one centred plane, treat a kit sheet as templates (renamed from their text, data-looking text bound, a disabled layer added, phone size checked), align against a 50% `Reference` render, run the Ultra Scale pass, then the Play check loop on desktop, phone, tablet and VGA (3 rounds).
 <!-- tldr:end -->
 
 ## Read and render
@@ -31,6 +31,8 @@ Why bake: Roblox UI has no blur, blend modes, multi-fill, inner shadow, layer ef
 | Text that changes (coins, HP, timer, level) | `TextLabel` on top of the baked plate |
 | Bar or meter fill | Baked fill PNG at full track size with a `UIGradient`: `Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0,0), NumberSequenceKeypoint.new(0.5,0), NumberSequenceKeypoint.new(0.501,1), NumberSequenceKeypoint.new(1,1)})`, then `Offset = Vector2.new(value - 0.5, 0)` for value 0..1 (tweenable). Track and frame are separate baked PNGs. |
 | Layer with an effect suffix | Its own baked PNG with the Juice attribute set |
+| Mask group with an animated child (a `_spin`, `_fall` or `_flow` layer inside) | `CanvasGroup` sized to the mask shape with a `UICorner` of the mask radius, holding the baked static layers and the live animated child. The mask shape itself is not exported. Check the clip in Play: the Edit view drew the `CanvasGroup` unclipped. If it does not clip, use a `ClipsDescendants` `Frame` inset by 0.3 x the corner radius on every side (it clips rotated children, to a square-cornered box) |
+| `_stroke` layer | Native `Frame` + `UICorner` + `UIStroke` from the Figma stroke (colour, thickness, `ApplyStrokeMode.Border`), fill gradient as a `UIGradient`. Never baked: the effect needs a live outline |
 
 Before the render, hide the live children (text, bar fill, suffix layers) in a duplicate of the frame, or render the parent and the children by separate node ids, so nothing appears twice. If the user cannot give a token, ask them to export each element from Figma (Export, PNG, 2x) into one folder named by layer.
 
@@ -83,9 +85,14 @@ A layer-name suffix becomes a `ui-juice` attribute of the same name (`_smooth` s
 | `_rays` | `Rays` | rays behind an item |
 | `_shake` | `Shake` | alert, notification |
 | `_glow` | `Glow` | premium card, selected item |
-| `_jump`, `_drop`, `_reveal`, `_swing`, `_pixels`, `_spin`, `_spring`, `_fall` | none: hand recipe from "Entrance and item effects" | |
+| `_spin` | `Spin` | sunburst, rays or gear inside a mask |
+| `_flow` | `Flow` | texture, fill or text with moving colour bands |
+| `_stroke` | `Stroke` | outlined face of a button (built native, table above) |
+| `_fall` | `Fall` | card or button face with falling copies |
+| `_jump`, `_drop`, `_reveal`, `_swing`, `_pixels`, `_spring` | none: hand recipe from "Entrance and item effects" | |
 
 - Strip the suffixes from the instance name and set the attributes.
+- The suffixes match the Framewisp plugin's tags, so kits made for Framewisp import without it. Framewisp tags not in this table (`_drift`, `_shiny`, `_glint`, `_float`, `_sparkle`, `_blink`, `_type`, `_3d`, `_tilt`, `_select`, `_card`, `_pointer`, `_fadein`, `_beam`, `_shadow`, `_hold`, `_focus`) are unknown here: list them to the user with what each would need.
 - A layer can carry several suffixes (`Buy_button_smooth_gleam_burst`): they stack. Only one of `_up`, `_magnet`, `_shake` per layer (all three move `Position`); if two are present, ask which to keep.
 - Lift rule: if every child of a group carries the same effect suffix, put the effect on the group's baked PNG instead of on each child.
 - `_gleam` on a baked image: also export a white silhouette (duplicate the layer, set every fill and stroke to white, render it) and add it as a hidden `ImageLabel` child named `Sheen` with the same box. Roblox has no additive blend, so the sheen cannot be made from the coloured PNG.
@@ -135,6 +142,15 @@ Live data:
 
 Bound text is always live, so the font rule applies. Show the tag list from step 2 of the skill with each tag's planned result.
 
+## Kit sheets, names and states
+
+A kit sheet is a frame of loose buttons or widgets, not a screen: no 16:9 or phone shape, no HUD zones. Button packs ship this way.
+- Ask where the pieces go. If a Figma screen frame uses them, import that frame instead. Otherwise build each top-level piece as its own template under `ReplicatedStorage.UIKit`: `AnchorPoint` (0.5, 0.5), `SizeConstraint = RelativeYY`, `Size = UDim2.fromScale(w / 1080, h / 1080)` (Figma px against a 1080 px tall screen), and `DesignH` = h on the template root so Juice tunables keep their design-px meaning. Never use the sheet height as `DesignH` and never build screen planes from a sheet.
+- Generic names (`Group 1`, `Frame 12`, `Rectangle 3`, the same name on two siblings) make `UIController` bindings and `[Juice]` warnings ambiguous. Rename each top-level piece from its first text layer (`ROLL` -> `Roll`), else its icon layer, else ask. Show old -> new names in the step 2 list. Inner art layers keep their names: they are baked.
+- Text that looks like data (digits with `/`, `K`, `M`, `%` or `:`, such as `0/3`, `30K`, `1:30`) is a sample. Ask whether it becomes `_bind` or `{Value}`. Never ship a sample count as static text.
+- Buttons the game can switch off (buy, rebirth, claim, upgrade) need a disabled look. Without a `_disabled` layer, add one: an `ImageLabel` with the button's baked image, `ImageColor3` (110, 110, 110), attribute `State = "disabled"`, same box, ZIndex above the art and below the text. Juice shows it while `Interactable` or `Active` is false.
+- Phone check: with the sizing above, a 375 px tall phone draws everything at Figma size x 375 / 1080 (a 100 px button is 35 px tall, 20 px text is 7 px). Under the phone floors (body 14 px, small 12 px, titles 20 px, "Roblox UI Accessibility reference"), offer an icon-only phone variant (kits often ship one, such as `ShopIcon`), a larger phone size through `UIScale` or compact mode ("Roblox QoL Settings and HUD reference"), or a shorter label. Tap targets stay 48 px drawn or more on a HUD.
+
 ## Upload
 
 State up front: uploads go to the chosen destination (the user's account or a group, `creator` argument of the zenith tools) or else to the signed-in Studio user's inventory, moderation can hold or reject art, and Roblox rate limits apply. Upload in small batches.
@@ -160,4 +176,4 @@ Verify each id before reporting success:
 
 ## Tested
 
-Pending. The Figma test (small frame: button, text, one `_gleam` layer) needs a frame and a personal token from the user. Not run yet. Nothing in this note was verified against a real Figma file.
+Read through the Figma MCP (`get_metadata`, `get_screenshot`, `get_design_context`) on a 12-button Framewisp kit sheet: suffixes `_smooth`, `_burst`, `_lean`, `_gleam`, `_spin`, `_flow`, `_stroke`, `_fall`, generic names (`Group 1_smooth` six times), mask groups with spinning children, sample data text (`0/3`, `30K`) and no `_disabled` layers, which led to the kit-sheet rules. Import into Studio and upload were not run: nothing here was checked against a full import.

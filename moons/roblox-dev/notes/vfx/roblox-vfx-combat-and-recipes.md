@@ -94,6 +94,10 @@ end
 
 - **Marker sync:** `TrailOn` clears and enables `Trail` (skipped on `NoTrailClips`), `Hit` routes `"1"`/`"2"` -> `CrescentDouble`, `"3"` -> `OverheadCleave`, `"heavy"` -> `SlashSweep`, `"dash"` -> `CrescentDouble` `1.3x` `3` studs ahead, `"thrust"` -> `ThrustPierce`; `DashStart` reads distance; `Deflect` -> `HitSpark` `0.7x` at blade; skip upper-body duplicate tracks (`KitUpper` attribute).
 
+### Studio Slash Assembly, Tweens, and Debris Craft
+- **Slow-mo & beams:** Halve `TimeScale` (or double `Lifetime`/halve `RotSpeed`) while aligning `0.2–0.3 s` slashes. Parent slash beams under one pivot `Attachment`; sweep `<= 175°` (avoids `180°` reverse-spin), reset `Width0`/`Width1` `> 1x -> 0`, layer thinner tail accents. Blade charge beams: tween `0 -> target`, disable on hit.
+- **Impact & debris:** Pair `Circular` reversing `Highlight` fill (`1 -> 0.6 -> 1`) with an expanding + shrinking `~0.05 s` flash. Place `3–5` `LockedToPart` arc spark emitters (`Acceleration` + 2-bump `Size`). Emit rock/leaf bursts from `Disc`/`Cylinder` surface (`Speed 90–100`, `Drag 5–7`, `Acceleration.Y -30`); pair linear shockwaves with `Neon` ground wind (`Transparency ~0.96 -> 1`).
+
 ## Projectiles AoE Telegraphs and Ability Kits
 
 ### Three-Beat Projectile Recipe (`Projectile`)
@@ -172,6 +176,12 @@ end
 - **Shield** (`~3` live, `10`/hit, `34` break, `1` Highlight, `1` break light): anchored `ForceField` `Ball` (radius `clamp(0.6 * charHeight, 3, 8)`) moved to root each frame (grow-in `5%->100%` ease-out-back `0.22 s`) + breathing `Highlight` rim (`OutlineTransparency 0.3 ± 0.1` at `7.5 rad/s`) + surface glints `4/s`. On `:Hit(worldPos)`, spawn tangent `CylinderHandleAdornment` ripple (`Radius 0.2->1.8`, `Transparency 0->1` over `0.35 s`, cap `4` live) + `10` sparks + `70%` white flash (`0.18 s`). On `:Break()`, expand `1.3x` & fade `0.18 s`, emit `22` tumbling shards (`gravity -30`) + `12` sparks + ring `R -> 2.2R` (`0.32 s`) + light above (`2 -> 0`, `0.25 s`). Timeout fades quietly in `0.25 s`.
 - **Status effects (1–2 layers; share 1 `Highlight` per character via arbiter):** Burning (orange outline + foot embers `6/s`, `0.8 s`); Frozen (ice rim + falling frost `3/s` + slowed anim); Poisoned (chest green bubbles `4/s`); Stunned (3 orbiting head stars, radius `0.9`, `4 rad/s`); Regenerating (green pulse/tick).
 - **One-shot character bursts:** **Heal** (`~39` particles): expanding ring `1.2->4.5` (`0.55 s`), ground disc, rising motes, `6` gold chest glints. **Buff** (`~48` particles): **imploding** ring `4.5->1.1` (`0.32 s`, distinguishes from Heal without colour), pop ring, 3 streak volleys. **Level-up** (`~76` particles): 2 escalating foot rings, rising body scan ring, light pillar starting *above* head, sparkle fountain, confetti, 1 light above.
+
+### Studio Aura Authoring and Anti-Sync Checklist
+- **Daylight-first authoring:** Build and tune auras in bright/neutral lighting before dark showcases (dark-authored auras wash out in daylight; bright-authored auras almost always read stronger in dark scenes, void/shadow excepted).
+- **Simultaneous re-enable sync test:** Disable and re-enable all aura emitters simultaneously in Studio to catch lockstep pulsing hidden by staggered Edit-mode creation; break sync by varying `Lifetime` ranges, `Speed`, `Rate`, and `FlipbookStartRandom`.
+- **Fade & non-flickering glow discipline:** Never let aura particles pop in or out—taper both ends with `Size` (longer motes/wisps) or `Transparency` (large glows/dots). Eliminate stationary glow/ripple flicker with a symmetric `V`-curve `Transparency` (`1 -> target -> 1` at `0.5`) and `Rate = 2 / Lifetime`.
+- **Hierarchy, shapes, and live-count audit:** Split ground-plane and body emitters into separate parts inside one aura `Model` for independent scaling (re-zero `Attachment` offsets after reparenting). Use `Shape = Sphere` (centered smoke) / `Disc` (circular snowfall, ground mist) over `Box` to avoid square edges; use `FaceCameraWorldUp` for vertical streaks and off-center textures with gentle `RotSpeed` (`-45..45°/s`) for organic drift. Audit per-emitter `Rate * Lifetime` (`~6–10` live decor per emitter, never `50–200`).
 
 ### Collectible Pickup FX (Idle Glint, Magnet Pull, Collect Pop)
 - **Authority & pooling:** server holds pure data records (`id`, `position`, `value`, `kind`, `ownerUserId`)—never server `BasePart`s or `Touched`. Pre-warm client visual pools (`Anchored = true`, `CanCollide/CanTouch/CanQuery = false`), cap visible pickups, and use one pooled `ParticleEmitter` part per kind.

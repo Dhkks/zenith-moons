@@ -1,6 +1,6 @@
 ---
 name: figma-to-studio
-description: Import a Figma frame (HUD, menu, shop, button) into Roblox Studio so it looks the same as in Figma. Use for "import this Figma", Figma to Roblox, Figma MCP, Figma JSON handoff, turning a Figma design into a ScreenGui, building a HUD or UI already designed in Figma, exporting Figma layers as images, 9-slice panels, layer-name tags (buttons, panels, tabs, scroll, list, grid, textbox, bound text), or adding juice effects (hover, press, gleam, burst, ripple, pop, pulse, glow and more) from layer names without Framewisp.
+description: Import a Figma frame (HUD, menu, shop, button) into Roblox Studio so it looks the same as in Figma. Use for "import this Figma", Figma to Roblox, Figma MCP, Figma JSON handoff, turning a Figma design into a ScreenGui, building a HUD or UI already designed in Figma, exporting Figma layers as images, 9-slice panels, layer-name tags (buttons, panels, tabs, scroll, list, grid, textbox, bound text), or adding juice effects (hover, press, gleam, burst, ripple, pop, pulse, glow, spin, flow, stroke, fall and more) from layer names, importing Framewisp-tagged kits without Framewisp, or importing a button kit sheet.
 ---
 
 # Figma to Roblox Studio
@@ -22,7 +22,9 @@ Read a Figma frame, bake its static art into PNGs rendered by Figma, upload them
 - **Token.** With zenith's `roblox_upload_from_figma` tool you never handle a token. Otherwise, for PNG renders, ask the user for their Figma personal token once per session. Send it only in the `X-Figma-Token` header. Never write it to any file, log or script.
 - **Dedupe.** Hash the PNG bytes. Upload identical images once. `roblox_upload_from_figma` does this for you.
 - **Layer tags.** Read tags at the end of layer names: bake control (`_keep`, `_txt`, `_frame`, `_ignore`), structure (`_button`, `_panel`, `_open:Name`, `_close`, `_toggle:Name`, `_tab:Name`, `_hover`, `_clicked`, `_disabled`, `_textbox`), layout (`_scroll`, `_list`, `_grid`) and live data (`_bind:leaderstats.X`, `{Coins}`, `{PlayerName}`). Unknown tags: list them to the user, never guess.
-- **Effects.** Layer-name suffixes (`_smooth`, `_squish`, `_ripple`, `_burst`, `_magnet`, `_up`, `_turn`, `_lean`, `_color`, `_gleam`, `_pop`, `_cascade`, `_pulse`, `_jelly`, `_wiggle`, `_rays`, `_shake`, `_glow`) become `ui-juice` attributes run by one `Juice` `LocalScript`; they stack. `_jump`, `_drop`, `_reveal`, `_swing`, `_pixels`, `_spin`, `_spring`, `_fall` are ui-juice hand recipes. `_gleam` on an image also exports a white `Sheen` silhouette.
+- **Effects.** Layer-name suffixes (`_smooth`, `_squish`, `_ripple`, `_burst`, `_magnet`, `_up`, `_turn`, `_lean`, `_color`, `_gleam`, `_pop`, `_cascade`, `_pulse`, `_jelly`, `_wiggle`, `_rays`, `_shake`, `_glow`, `_spin`, `_flow`, `_stroke`, `_fall`) become `ui-juice` attributes run by one `Juice` `LocalScript`; they stack. They match Framewisp tags, so Framewisp kits import without the plugin; other Framewisp tags are unknown tags. `_jump`, `_drop`, `_reveal`, `_swing`, `_pixels`, `_spring` are ui-juice hand recipes. `_gleam` on an image also exports a white `Sheen` silhouette.
+- **Masks and outlines.** A mask group with an animated child (`_spin`, `_fall`, `_flow`) is a `CanvasGroup` with the mask's `UICorner`, since `ClipsDescendants` ignores corners; check it clips in Play, else inset a `ClipsDescendants` frame by 0.3 x the radius. A `_stroke` layer is a native `Frame` + `UICorner` + `UIStroke`, never baked.
+- **Kit sheets.** A frame of loose buttons is a kit, not a screen: build templates, rename generic layers from their text, ask whether data-looking text (`0/3`, `30K`) is bound, add a disabled layer to switchable buttons, and run the phone size check.
 - **Upload limits.** Say up front: uploads go to the chosen destination (the user's account or a group, `creator` argument) or else to the signed-in user's inventory, moderation can hold art, and rate limits apply. Upload in small batches.
 - **Studio build.** Anchors before positions (`AnchorPoint = (0.5, 0.5)` on containers and anything that animates). ZIndex bands: glow -1, background 0, content 1, header 2, text 3, close button 4, `Reference` 50, with `ZIndexBehavior = Sibling`. One `UIAspectRatioConstraint` per container: the planes already have one, never add one to every child. Images use `ScaleType.Fit` (never `Stretch`) and `ResampleMode.Default`. No Offset survives: run the Ultra Scale pass after building.
 - **Layout.** Position and size as `UDim2` scale of the parent, from `absoluteRenderBounds` for baked images (the render includes shadows) and `absoluteBoundingBox` for everything else. Top-level blocks go into screen planes: fullscreen (edge-anchored, default for a HUD) or centered (default for a modal).
@@ -31,7 +33,7 @@ Read a Figma frame, bake its static art into PNGs rendered by Figma, upload them
 ## Workflow
 
 1. Get the file key and frame node id. Read the tree with the Figma MCP (`get_metadata`, `get_screenshot` as the target) when it is connected, else with `GET /v1/files/:key/nodes?ids=…`.
-2. Sort every element: baked, live, or 9-slice. List text, fonts, tags and suffixes with each one's planned result, the number of images to upload, and the screen mode (fullscreen or centered). Show the list to the user before building.
+2. Sort every element: baked, live, native outline, `CanvasGroup` mask, or 9-slice. Say whether the frame is a screen or a kit sheet. List text, fonts, tags, suffixes and renames with each one's planned result, the number of images to upload, and the screen mode (fullscreen or centered). Show the list to the user before building.
 3. Render the baked elements. With `roblox_upload_from_figma`, steps 3 and 5 are one call: skip to step 4, then call it. Otherwise: `GET /v1/images/:key?ids=…&format=png&scale=2` (the Figma MCP does not export renders). Hide live children before the render so they are not baked twice. Download, dedupe by hash.
 4. Check each live font with `execute_luau`. Ask before any substitute.
 5. Upload with the path order below. Verify each id loads before building.
@@ -57,6 +59,7 @@ Verify each id before reporting success: `ContentProvider:PreloadAsync` then `Is
 - Text, fonts and layout math: notes title="Figma-to-studio reference" section="Text, fonts and layout"
 - Layer-name suffixes to Juice attributes: notes title="Figma-to-studio reference" section="Effect suffixes"
 - Layer tags (bake control, structure, layout, live data): notes title="Figma-to-studio reference" section="Layer tags"
+- Kit sheets, generic names, sample data text, disabled layer, phone size: notes title="Figma-to-studio reference" section="Kit sheets, names and states"
 - Upload paths, limits and id checks: notes title="Figma-to-studio reference" section="Upload"
 - Play check loop: notes title="Figma-to-studio reference" section="Check loop"
 - ZIndex bands, glows, clipping: notes title="UI import reference" section="ZIndex layers"
@@ -67,6 +70,6 @@ Verify each id before reporting success: `ContentProvider:PreloadAsync` then `Is
 - Test result: notes title="Figma-to-studio reference" section="Tested"
 - Juice runtime setup: notes title="Ui-juice reference" section="Juice runtime"; code in sections "Juice code 1" to "Juice code 5", pasted in order
 - Effect attributes and defaults: notes title="Ui-juice reference" section="Effect attributes"
-- Hand recipes (jump, drop, reveal, swing, pixels, spin, spring, fall): notes title="Ui-juice reference" section="Entrance and item effects"
+- Hand recipes (jump, drop, reveal, swing, pixels, spring): notes title="Ui-juice reference" section="Entrance and item effects"
 - Live-part mapping (text styles, font table, safe areas, button states): notes title="Roblox Figma to UI reference" section="Fills Gradients Strokes Effects and Text Mapping"
 - 9-slice math and button variant states: notes title="Roblox Figma to UI reference" section="Figma Handoff Pipeline Variants and Studio Verification"
