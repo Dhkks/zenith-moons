@@ -3,7 +3,7 @@ title: UI import reference
 ---
 
 <!-- tldr:start -->
-Any UI mockup (Photoshop, Photopea, Affinity, Figma by hand) to a Roblox ScreenGui that matches it on every screen. Export differs per tool, import is the same: name layers before export, export each static piece as its own PNG (glows apart, in white), leave text, simple shapes and changing parts out and rebuild them live. Upload with `roblox_upload_files` (zenith) or `upload_image`. In Studio: a centred transparent container, anchors set before positions, a 50% transparent reference image of the full mockup on top to align against, fixed ZIndex bands, `UIAspectRatioConstraint` only on main containers, then the Ultra Scale pass (every Offset to Scale, including `UIPadding`, layouts and `UICorner`), stroke scaling by `BaseThickness`, and a check on phone, tablet and VGA emulation.
+Any UI mockup (Photoshop, Photopea, Affinity, Figma by hand) to a Roblox ScreenGui that matches it on every screen. Export differs per tool, import is the same: name layers before export, export each static piece as its own PNG (glows apart, in white), leave text, simple shapes and changing parts out and rebuild them live. Upload with `upload_image` (Studio MCP). In Studio: a centred transparent container, anchors set before positions, a 50% transparent reference image of the full mockup on top to align against, fixed ZIndex bands, `UIAspectRatioConstraint` only on main containers, then the Ultra Scale pass (every Offset to Scale, including `UIPadding`, layouts and `UICorner`), stroke scaling by `BaseThickness`, and a check on phone, tablet and VGA emulation.
 <!-- tldr:end -->
 
 ## Export per tool
@@ -17,7 +17,7 @@ Name every layer first (`header_bg`, `cross_button`, `cross_button_glow`, `card_
 - **Affinity (Designer, Photo):** it exports one layer at a time. Use the Export persona: make a slice per layer, set PNG, then Export Slices. Or select a layer, File > Export, Selection only, PNG.
 - **Figma by hand (no token, no zenith tool):** select the layer > Export > PNG 2x. For a glow: duplicate the frame, put it under everything, add a drop shadow with X 0 and Y 0 and a big blur (or a Layer blur), hide the fill and the stroke of the duplicate, group it, name it `<name>_glow`, export the group.
 - **Export at 2x** of the design size. Roblox downsamples well, upsampling blurs.
-- Put all PNGs in one folder inside the game project (for example `ui-export/`), so `roblox_upload_files` can reach them.
+- Put all PNGs in one folder inside the game project (for example `ui-export/`), so one local server can serve them all to `upload_image`.
 
 ## What to export and what to rebuild
 

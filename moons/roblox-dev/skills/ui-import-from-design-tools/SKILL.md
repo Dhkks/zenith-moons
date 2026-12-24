@@ -10,7 +10,7 @@ Export each static piece of a mockup as its own PNG, upload it, and rebuild the 
 ## When to use
 
 - The mockup is a PSD, Photopea, Affinity or other image file, or a folder of exported PNGs.
-- A Figma design without a link or token (exported by hand). With a Figma link, use `figma-to-studio`; its build still follows the Studio rules here.
+- A Figma design without a link or without the Figma MCP (exported by hand). With a Figma link, use `figma-to-studio`; its build still follows the Studio rules here.
 - An imported UI that stretches, overflows or breaks on phone, tablet or 4:3: run the Ultra Scale pass and the device check.
 
 ## Rules
@@ -24,14 +24,14 @@ Export each static piece of a mockup as its own PNG, upload it, and rebuild the 
 - **ZIndex bands.** Glow -1, background 0, content 1, header 2, text 3, close button 4, reference 50. `ZIndexBehavior = Sibling`.
 - **One aspect constraint per main container.** Never on every child.
 - **Images:** `ScaleType.Fit` (never `Stretch`), 9-slice for stretching panels, `ResampleMode.Default`, `ImageButton` with `AutoButtonColor = false` for buttons.
-- **Upload.** Say up front: images go to the chosen destination, moderation can hold art, rate limits apply.
+- **Upload.** Say up front: images go to the signed-in Studio user's inventory, moderation can hold art, rate limits apply.
 - **Done means it matches** at 1920 x 1080 and holds on phone, tablet and VGA emulation.
 
 ## Workflow
 
 1. Ask for the source (file or PNG folder), the full reference render and the font names. If there are no PNGs yet, give the export steps for the user's tool and wait.
 2. List every piece: PNG, live text, native shape, 9-slice or glow, with its ZIndex band. Show the list before building.
-3. Upload. Order: `roblox_upload_files` (zenith gateway tool, when the user saved a Roblox destination): pass all PNG `paths` inside the project in one call, optional `creator` and `name`; it returns path -> `rbxassetid://<id>`, and an `error: ...` value means that file failed (report it, never invent an id). Else `upload_image` (Studio MCP) from a local `http://127.0.0.1:<port>/` server. Last: the user uploads in Asset Manager and gives the ids.
+3. Upload with `upload_image` (Studio MCP): serve the PNGs from a local `http://127.0.0.1:<port>/` server and pass all URLs in one batched call. It returns URL -> `rbxassetid://<id>`. A URL with no id failed: report it, never invent an id. Last: the user uploads in Asset Manager and gives the ids.
 4. Check each live font with `execute_luau`. Ask before any substitute.
 5. Build with `execute_luau`: `ScreenGui`, centred container, `Reference` image at 50% transparency, then pieces anchored and placed against it, glows under their piece, repeated items in layouts.
 6. Run the Ultra Scale code on the container. Read its printed count and any skipped grid.

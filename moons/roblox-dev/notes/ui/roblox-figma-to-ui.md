@@ -5,7 +5,7 @@ title: Roblox Figma to UI reference
 <!-- tldr:start -->
 Mapping tables for the live parts of a Figma import only. Static art is baked into PNGs by the figma-to-studio skill; do not rebuild it from these tables.
 
-Complete Figma-to-Roblox UI conversion contract: 1920x1080 reference frames with 667x375 phone checks, safe-area guide layers, layer prefixes (`btn_`, `img_`, `9s_`, `scroll_`, `skip_`), Offset + `Fit` `UIScale` sizing math, node/constraint/Auto Layout/rotation mappings, pixel-space linear gradient rotation and stop remapping, strokes/corners/9-slice drop shadows/text/font substitutions, Figma MCP and REST JSON handoff into Studio MCP builders, variant state machines, and 1920x1080 side-by-side verification.
+Complete Figma-to-Roblox UI conversion contract: 1920x1080 reference frames with 667x375 phone checks, safe-area guide layers, layer prefixes (`btn_`, `img_`, `9s_`, `scroll_`, `skip_`), Offset + `Fit` `UIScale` sizing math, node/constraint/Auto Layout/rotation mappings, pixel-space linear gradient rotation and stop remapping, strokes/corners/9-slice drop shadows/text/font substitutions, Figma MCP handoff into Studio MCP builders, variant state machines, and 1920x1080 side-by-side verification.
 <!-- tldr:end -->
 
 ## Figma Frame Authoring Safe Areas and Tokens
@@ -63,7 +63,7 @@ Figma children run bottom-to-top: assign `ZIndex = index + 1` under `ZIndexBehav
 
 Compute child position from `child.absoluteBoundingBox - parent.absoluteBoundingBox` in Offset pixels.
 
-- **Rotated nodes gotcha:** `absoluteBoundingBox` is the axis-aligned bounding box *around* the rotated node (inflated). Always fetch REST nodes with `geometry=paths` to get true `size` and `relativeTransform`, compute `figmaDeg = deg(atan2(-m10, m00))`, set `AnchorPoint = Vector2.new(0.5, 0.5)` at the visual centre, and set `GuiObject.Rotation = -figmaDeg` (Figma is CCW-positive; Roblox is CW-positive). If `relativeTransform` is absent, verify REST `rotation` units (undocumented; often radians).
+- **Rotated nodes gotcha:** `absoluteBoundingBox` is the axis-aligned bounding box *around* the rotated node (inflated). Always read the true `width`, `height` and `relativeTransform` with a read-only `use_figma` script (Figma MCP), compute `figmaDeg = deg(atan2(-m10, m00))`, set `AnchorPoint = Vector2.new(0.5, 0.5)` at the visual centre, and set `GuiObject.Rotation = -figmaDeg` (Figma is CCW-positive; Roblox is CW-positive).
 - **Constraint mapping** (parent size `P`, child offset `x`, child size `w`; identical on Y):
 
 | Figma Constraint | `AnchorPoint` | `Position` | `Size` |
@@ -138,11 +138,11 @@ Built-in font substitutes when Figma uses non-shipped families: `Inter`/`SF Pro`
 ### Two Ingestion Paths to Studio MCP
 
 1. **Figma MCP (primary):** Read node ID (`12-34` in URL -> `12:34`), call `get_metadata` for the tree and reference size, `get_screenshot` as the visual target, `get_variable_defs` to generate `ReplicatedStorage.UI.Theme`, and `get_design_context` per major branch (translate structure via the property mapping—never paste web CSS/JSX).
-2. **REST JSON export (deterministic):** User exports JSON locally via `GET https://api.figma.com/v1/files/<fileKey>/nodes?ids=12:34&geometry=paths` using their own `FIGMA_TOKEN` env var (never pasted into chat or code). Inspect the node tree and map it into the exact same `Theme` + `Builder` ModuleScripts via `multi_edit`.
+2. **Figma MCP script (exact values):** When `get_design_context` rounds or omits a value, read it with a read-only `use_figma` script that returns the node properties as JSON. Map the result into the exact same `Theme` + `Builder` ModuleScripts via `multi_edit`. Never ask for a Figma token.
 
 ### Asset Export and 9-Slice Formula
 
-- Download `IMAGE` fills from original source URLs (`GET /v1/files/:key/images`) rather than rasterized frames; render vectors and `img_` nodes at transparent PNG `<= 2x` capped at `<= 1024 px` long edge with `2 px` trim padding.
+- Download `IMAGE` fills from original source URLs (`rawImages` from the Figma MCP `download_assets`) rather than rasterized frames; render vectors and `img_` nodes at transparent PNG `<= 2x` capped at `<= 1024 px` long edge with `2 px` trim padding.
 - **9-slice (`9s_name__N`):** Export a compact source (`2N + 8 px` square) at scale `k`. Upload via `upload_image`, then set `ScaleType = Enum.ScaleType.Slice`, `SliceCenter = Rect.new(N * k, N * k, (size - N) * k, (size - N) * k)`, and `SliceScale = 1 / k` so corners draw at exact design size.
 
 ### Generated Builder + Separate Controller and Variant States
