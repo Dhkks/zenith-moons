@@ -138,3 +138,11 @@ Keep technical eligibility, evidence sufficiency, craft critique, and numeric sc
   - `C1` Camera & Composition (`W = 3`), `C2` Timing & Weight (`W = 3`), `C3` Screen & VFX (`W = 2`), `C4` Sync (`W = 2`), `C5` Reference Match (`W = 2`), `C6` Cleanliness (`W = 2`), optional `C7` Likeness (`W = 2`).
   - Score formula: `10 * sum(weight * points / 2) / sum(weight)`. Ship bar: median **`>= 8.5`**, max **`3`** fix rounds, with each reviewer outputting at most `3` concrete `Fix:` items.
 - **Scope honesty:** Do not claim voice/SFX dispatch, facial rig playback, sky-swapping boss intros, or published-game playback from keyless Studio-only clips unless actually built and verified in a live playtest.
+
+
+## Automated Frame Audit and Look-Drift Gate
+
+Run these companion scripts from `$ZENITH_MOON_ROBLOX_DEV/scripts/mesh/` to catch staging and grade drift across cutscene shots and Studio captures:
+
+- **`blender_frame_audit.py`:** headless camera frame auditor printing (1) ASCII raycast Frame Map + Frame Share `%` (flags bare surfaces `>= 15%`), (2) prop readability (`% inside`, `% tall/wide`, flags `< 3%` unreadable or edge-clipped props), and (3) scene-wide BVH floating-object detection (`FLOATS` gap to nearest surface, exits `1` if floating).
+- **`compare_look.py`:** compares rendered frames or videos (`numpy` + `ffmpeg`) against one approved hero style frame on Rec.709 mean luma (`±20/255`), mean saturation (`±0.08`), and circular saturation-weighted mean hue (`±20°`) to catch lighting/color-grade drift across shots.

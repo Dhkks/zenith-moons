@@ -20,6 +20,7 @@ Give Roblox UI crisp, interruption-safe motion, legible multi-language typograph
 - **Use `FontFace` and protect glyph readability.** Replace removed `Enum.Font.Gotham*` with `Font.fromName("Montserrat", Enum.FontWeight.Heavy)` (or `BuilderSans`). Never pair `TextScaled` with `AutomaticSize`. Keep text `UIStroke` at `8–12%` of text size and **`<= 7%`** on heavy rounded fonts (`FredokaOne`) so counters (`0, 6, 8, 9, a, e`) stay open.
 - **Escape and filter RichText, and measure with `GetTextBoundsAsync`.** Escape `& < > " '` on any dynamic/untrusted string before enabling `RichText`, and filter user text server-side via `TextService:FilterStringAsync`. Use `TextService:GetTextBoundsAsync(GetTextBoundsParams)` inside `pcall` instead of legacy `GetTextSize`.
 - **Disable `AutoLocalize` on dynamic labels and re-render on `LocaleId`.** Turn `AutoLocalize = false` on numbers, player names, codes, and script-formatted labels so Automatic Text Capture does not burn translation quota. Pass `{Param}` keys from the server, format via `Translator:FormatByKey`, listen to `GetPropertyChangedSignal("LocaleId")`, and never rely on RichText tags surviving automatic translation.
+- **Build reveals from the settled state.** The server saves the result first. One settle function serves the end, the skip and reduced motion. A tap during a reveal only skips; it never rolls, buys or equips.
 
 ## Workflow
 
@@ -33,3 +34,8 @@ Give Roblox UI crisp, interruption-safe motion, legible multi-language typograph
 - Five motion verbs, perception bands, sqrt(px) distance scaling, interruption/retargeting, SmoothDamp, stagger caps, and reduced motion: notes title="Roblox UI Motion Text and L10n reference" section="UI Motion Language Timing and Interruption Math"
 - FontFace & Gotham migration, MaxVisibleGraphemes typewriter, GetTextBoundsAsync, RichText tags/escaping, UIStroke counter ratio, and 3-sig-fig number formatting: notes title="Roblox UI Motion Text and L10n reference" section="Typography RichText Escaping and Text Strokes"
 - Automatic Text Capture, AutoLocalize discipline, quota rules, FormatByKey parameters, +35% expansion, RichText stripping, and LocaleId updates: notes title="Roblox UI Motion Text and L10n reference" section="Localization AutoLocalize and Dynamic Formatting"
+- Reward, egg and chest reveals: laws, rarity beats, skip safety and acceptance: notes title="Roblox UI Motion Text and L10n reference" section="Reveal Sequences Skip Safety and Beats"
+- Reveal module code: notes title="Roblox UI Motion Text and L10n reference" section="Reveal Module"
+- Egg reveal code with request id and tap to skip: notes title="Roblox UI Motion Text and L10n reference" section="Egg Reveal Example"
+
+- Orthogonal panel choreographies (`Burst`, `Unroll` with blank-paper hold, `Orbit` split arcs): notes title="Roblox UI Motion Text and L10n reference" section="Orthogonal Panel Choreographies"

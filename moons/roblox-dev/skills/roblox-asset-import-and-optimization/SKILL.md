@@ -38,3 +38,5 @@ Export clean GLB/FBX assets from Blender without scale, normal, or vertex-color 
 - Automated mesh QA gates A1-A18 (symmetry, seating, self-intersections, caps) and visual rubric V1-V9: notes title="Roblox Asset Import and Optimization reference" section="Automated Mesh Gates A1-A18 and Visual Rubric"
 - Mobile GPU/RAM cost hierarchy, budgets, instancing, skinned clusters, and audit scripts: notes title="Roblox Asset Import and Optimization reference" section="Mobile Mesh Optimization Instancing and Budgets"
 - Baseline vs with-asset play-mode sampler and how to read its deltas: notes title="Roblox Asset Import and Optimization reference" section="Play-Mode Asset Cost Check"
+
+- Executable asset gates (70-deg rig bend, normal-map UV audit, flat-map detector), GLB validator, roundtrip verifier, safe QuadriFlow, and meshopt simplifier: notes title="Roblox Asset Import and Optimization reference" section="Executable Asset Gates Roundtrip and GLB Intake Scripts"

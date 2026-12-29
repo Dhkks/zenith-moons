@@ -30,14 +30,14 @@ test("bad reference", () => {
 });
 
 test("section too big", () => {
-  assert.ok(validate(fx("bigsec")).some((m) => m.includes("Big reference") && m.includes("## Huge") && m.includes("6000")));
+  assert.ok(validate(fx("bigsec")).some((m) => m.includes("Big reference") && m.includes("## Huge") && m.includes("16000")));
 });
 
 test("oversize first of two same-named sections", () => {
   const d = tmp();
   cpSync(fx("ok"), d, { recursive: true });
-  writeFileSync(join(d, "notes/hit.md"), ["---", "title: Hit reference", "---", "## Huge", "x".repeat(6100), "## Huge", "short", ""].join("\n"));
-  assert.ok(validate(d).some((m) => m.includes("## Huge") && m.includes("6000")));
+  writeFileSync(join(d, "notes/hit.md"), ["---", "title: Hit reference", "---", "## Huge", "x".repeat(16100), "## Huge", "short", ""].join("\n"));
+  assert.ok(validate(d).some((m) => m.includes("## Huge") && m.includes("16000")));
   rmSync(d, { recursive: true });
 });
 
@@ -58,6 +58,30 @@ test("non-text file", () => {
   cpSync(fx("ok"), d, { recursive: true });
   writeFileSync(join(d, "x.png"), "x");
   assert.ok(validate(d).some((m) => m.includes("x.png") && m.includes("not text")));
+  rmSync(d, { recursive: true });
+});
+
+test("companion scripts and assets validate", () => {
+  const d = tmp();
+  cpSync(fx("ok"), d, { recursive: true });
+  for (const rel of ["scripts/tool.py", "scripts/run.luau", "assets/rig.npz", "assets/lab.html", "assets/data.json", "skills/alpha/scripts/check.mjs"]) {
+    const p = join(d, rel);
+    mkdirSync(join(p, ".."), { recursive: true });
+    writeFileSync(p, "x");
+  }
+  assert.deepEqual(validate(d), []);
+  rmSync(d, { recursive: true });
+});
+
+test("disallowed binary under scripts and non-md under notes fail", () => {
+  const d = tmp();
+  cpSync(fx("ok"), d, { recursive: true });
+  mkdirSync(join(d, "scripts"), { recursive: true });
+  writeFileSync(join(d, "scripts/bad.exe"), "x");
+  writeFileSync(join(d, "notes/bad.py"), "x");
+  const errs = validate(d);
+  assert.ok(errs.some((m) => m.includes("scripts/bad.exe") && m.includes("unsupported companion")), errs.join("\n"));
+  assert.ok(errs.some((m) => m.includes("notes/bad.py") && m.includes("notes must be .md")), errs.join("\n"));
   rmSync(d, { recursive: true });
 });
 

@@ -22,6 +22,7 @@ Author, bake, and configure memory-efficient UVs, `SurfaceAppearance` PBR maps, 
 - **Know what scripts can and cannot mutate.** `SurfaceAppearance` texture map properties are plugin/edit-time only (swap pre-built `SurfaceAppearance`/`MeshPart` clones at runtime), whereas `SurfaceAppearance.Color`, `EmissiveTint`, and `EmissiveStrength` can be tuned at runtime.
 - **Set `MeshPart.Color = white` on vertex-colored meshes.** Vertex colors multiply with `MeshPart.Color` (default Medium Stone Grey `163,162,165` darkens `~36%`), and Marketplace UGC requires `VertexColor = (1, 1, 1)`.
 - **Share textures across kits.** If `> ~10` meshes share a look, switch from unique PBR sets to a shared trim sheet, `TintMask` kit, or palette atlas (one `1024` map costs `4x` the memory of `512`).
+- **Never ship a hero asset with flat part colours.** Run the painted base toolkit so ridges, grooves, occlusion and height are in the `ColorMap`, then view it from four sides. Use an image model only for drawn motifs, always on the UV guide, and prove alignment with the overlay before you accept the picture.
 
 ## Workflow
 
@@ -39,3 +40,9 @@ Author, bake, and configure memory-efficient UVs, `SurfaceAppearance` PBR maps, 
 - SurfaceAppearance Production Workflow Look-Dev and Audit: notes title="Roblox Texturing and PBR reference" section="SurfaceAppearance Production Workflow Look-Dev and Audit"
 - Baking AO Lighting Gradients Consolidation and Blob Shadows: notes title="Roblox Texturing and PBR reference" section="Baking AO Lighting Gradients Consolidation and Blob Shadows"
 - Procedural Material and Skybox QA Gates: notes title="Roblox Texturing and PBR reference" section="Procedural Material and Skybox QA Gates"
+- Painted base steps, controls, image-model repaint on a UV guide, and cloth without plastic shine: notes title="Roblox Texturing and PBR reference" section="Painted Base Method and Image Model Repaint"
+- Painted base code, unwrap and surface reading: notes title="Roblox Texturing and PBR reference" section="Painted Base Toolkit Part 1 Unwrap and Read the Surface"
+- Painted base code, paint: notes title="Roblox Texturing and PBR reference" section="Painted Base Toolkit Part 2 Paint"
+- Painted base code, UV guide, alignment check and preview: notes title="Roblox Texturing and PBR reference" section="Painted Base Toolkit Part 3 Guide and Check"
+
+- Skin color zones, saturation dial, iris lens fake, low-poly UV shadow tricks, and FFT seamless texture toolkit: notes title="Roblox Texturing and PBR reference" section="Skin Color Zones Seamless FFT Textures and Low-Poly UV Tricks"

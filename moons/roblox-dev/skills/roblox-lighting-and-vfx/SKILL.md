@@ -41,3 +41,5 @@ Build readable, low-end-safe Roblox lighting, post-processing stacks, particle e
 - Highlights and Selection Adornments: notes title="Roblox Lighting and VFX reference" section="Highlights and Selection Adornments"
 - ParticleEmitters In Depth: notes title="Roblox Lighting and VFX reference" section="ParticleEmitters In Depth"
 - Beams and Trails Craft: notes title="Roblox Lighting and VFX reference" section="Beams and Trails Craft"
+
+- Hidden default bloom quirk (enabled `BloomEffect` with `Intensity = 0` disables >2 bloom): notes title="Roblox Lighting and VFX reference" section="Hidden Default Bloom Quirk"

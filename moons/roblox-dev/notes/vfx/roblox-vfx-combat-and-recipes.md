@@ -3,7 +3,7 @@ title: Roblox VFX Combat and Recipes reference
 ---
 
 <!-- tldr:start -->
-Production reference for Roblox combat and ability VFX: six-phase hit timing, four-tier saturated value hierarchy, blind-review readability and escalation rules, frontal crescent slash recipes, three-beat projectiles, ground AoE telegraphs, persistent auras and ForceField shields, collectible pickup FX, six elemental kits, approved ice-ball cast-to-explosion choreography, material-aware impact sparks and decal pools, greyscale 1024x1024 flipbook authoring, Blender sRGB-to-linear preview calibration, server-validated replication payloads, and client performance governors.
+Production reference for Roblox combat and ability VFX: six-phase hit timing, four-tier saturated value hierarchy, blind-review readability and escalation rules, frontal crescent slash recipes, three-beat projectiles, ground AoE telegraphs, persistent auras and ForceField shields, collectible pickup FX, six elemental kits, approved ice-ball cast-to-explosion choreography, material-aware impact sparks and decal pools, greyscale 1024x1024 flipbook authoring, Blender sRGB-to-linear preview calibration, server-validated replication payloads, and client performance governors. Also a tested Blender Python generator for VFX meshes (crescent, ring, spike, spiral, shards) and white-alpha textures (slash erosion stages, star, shock, crack, smoke flipbook), plus unlit glow on see-through meshes.
 <!-- tldr:end -->
 
 ## VFX Design Playbook and Readability Rules
@@ -304,3 +304,304 @@ local function request(r: { cost: number, position: Vector3, life: number, owner
 	return scale
 end
 ```
+
+## VFX Asset Generator Method and Unlit Glow
+
+Do not wait for a pack of VFX textures. The generator below builds the meshes and the white-and-alpha textures that the recipes in this note ask for. Everything takes about one second, so change a number and look again.
+
+### What it makes
+| Call | Result | Used by |
+| --- | --- | --- |
+| `crescent(radius, span, width)` | slash arc, U from tail to head, V from inner to outer edge | sweeps, double slashes |
+| `ring(radius, width)` | shock ring, U around, V across | landings, telegraph edge |
+| `spike(length, radius)` | closed thrust cone, tip at `-Y` | stabs, beams, dashes |
+| `spiral(radius, height, turns)` | rising ribbon | auras, charge, heal |
+| `shards(count, radius)` | ground spikes in a circle | ice, rock, impact |
+| `slash_frames(folder)` | 6 pictures `1024x256`: full, then 5 erosion stages, tail first | crescent |
+| `star`, `shock`, `crack` | single `512` pictures | hit flash, ring, ground decal |
+| `smoke_sheet(path)` | `1024x1024` flipbook `4x4` | dust, impact, explosion |
+
+### Rules
+- Colour comes from Studio. All pictures are pure white with the shape in alpha, so one file serves every element.
+- Run `vfx_check(path, grid)` on every picture. It finds a dark fringe, art cut by the cell border, and an empty first frame.
+- The mesh gives the silhouette and the texture gives the energy. A slash with a good picture on a flat plane still looks like a sticker: keep `dish` above `0.1`.
+- Change `seed` for each element, not only the colour. Fire, ice and shadow with one identical edge read as one skill recoloured.
+- Swap erosion stages with `stage = math.min(5, math.floor(6 * math.sqrt(x)))`, where `x` runs from 0 to 1 over the fade.
+- Export each mesh alone as GLB, at the origin. Import with scale unchanged: 1 Blender unit is 1 stud.
+
+### Glow on a see-through mesh
+`Neon` ignores a soft alpha picture on a `MeshPart`. For a textured mesh that must look self-lit, use `SurfaceAppearance`:
+1. `AlphaMode = Enum.AlphaMode.Transparency`; `ColorMap` is the white-and-alpha picture.
+2. `EmissiveMaskContent` is a white picture. `EmissiveTint` holds the element colour.
+3. White `RoughnessMap` and `MetalnessMap` remove the highlight.
+4. `MeshPart.Transparency = 0.02` keeps the soft edge.
+5. Raise `EmissiveStrength` until the mesh looks the same in shade and in sun, then stop. The engine adds the emission to the light, multiplies by the colour picture and clamps the result: too much strength turns every colour white.
+
+Set the pictures at edit time and keep ready-made clones; change only `EmissiveTint` and `EmissiveStrength` while the game runs. `BillboardGui` and `SurfaceGui` pictures do not feed bloom, so never use them as the glow layer. Verify glow in Studio at graphics level 1 and 10: this recipe follows the engine reference, but it was not measured on every device.
+
+## VFX Mesh Generator
+
+Blender 5.x, `bpy` and `numpy`. Every ribbon is closed on both sides because Roblox hides back faces. Triangles with the default values: crescent 1,792, ring 768, spike 1,344, spiral 576, shards 54. Lower `segments` for effects that appear many times.
+
+```python
+import bpy, math, numpy as np
+
+def strip(name, rows, uv_rows):
+    n, m = len(rows), len(rows[0])
+    verts = [tuple(map(float, p)) for row in rows for p in row]
+    faces = [(i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1) for i in range(n - 1) for j in range(m - 1)]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    layer, flat = mesh.uv_layers.new(name="UVMap"), [q for row in uv_rows for q in row]
+    for loop in mesh.loops:
+        layer.data[loop.index].uv = flat[loop.vertex_index]
+    for p in mesh.polygons:
+        p.use_smooth = True
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+def two_sided(obj):
+    mesh = obj.data
+    verts, uv = [tuple(v.co) for v in mesh.vertices], [tuple(l.uv) for l in mesh.uv_layers.active.data]
+    faces = [tuple(p.vertices) for p in mesh.polygons]
+    count, uvs = len(verts), []
+    for p in mesh.polygons:
+        uvs.append([uv[i] for i in p.loop_indices])
+    new = bpy.data.meshes.new(mesh.name)
+    new.from_pydata(verts * 2, [], faces + [tuple(count + i for i in reversed(f)) for f in faces])
+    layer = new.uv_layers.new(name="UVMap")
+    for p, q in zip(new.polygons, uvs + [list(reversed(u)) for u in uvs]):
+        p.use_smooth = True
+        for i, v in zip(p.loop_indices, q):
+            layer.data[i].uv = v
+    obj.data = new
+    bpy.data.meshes.remove(mesh)
+    return obj
+
+def crescent(name="Slash", radius=8.0, span=200, width=2.6, dish=0.15, segments=112, across=4, peak=1.36):
+    rows, uvs = [], []
+    for i in range(segments + 1):
+        u = i / segments
+        a = math.radians(span * (u - 0.5))
+        w = max(width * math.sin(math.pi * u ** peak) ** 0.7, 0.01)
+        row, uv = [], []
+        for j in range(across + 1):
+            v = j / across
+            r = radius - w * (1 - v)
+            row.append((r * math.sin(a), -r * math.cos(a), dish * radius * (r / radius) ** 2 - dish * radius))
+            uv.append((u, v))
+        rows.append(row)
+        uvs.append(uv)
+    return two_sided(strip(name, rows, uvs))
+
+def ring(name="Ring", radius=4.0, width=1.2, rise=0.35, segments=64, across=3, repeat=1):
+    rows, uvs = [], []
+    for i in range(segments + 1):
+        a, row, uv = math.tau * i / segments, [], []
+        for j in range(across + 1):
+            v = j / across
+            r = radius - width * (1 - v)
+            row.append((r * math.cos(a), r * math.sin(a), rise * math.sin(math.pi * v)))
+            uv.append((repeat * i / segments, v))
+        rows.append(row)
+        uvs.append(uv)
+    return two_sided(strip(name, rows, uvs))
+
+def spike(name="Thrust", length=9.0, radius=1.1, belly=0.25, segments=24, along=14):
+    rows, uvs = [], []
+    for i in range(along + 1):
+        t, row, uv = i / along, [], []
+        r = max(radius * (t / belly) ** 0.6 if t < belly else radius * (1 - (t - belly) / (1 - belly)) ** 1.2, 0.01)
+        for j in range(segments + 1):
+            a = math.tau * j / segments
+            row.append((r * math.cos(a), -length * t, r * math.sin(a)))
+            uv.append((t, j / segments))
+        rows.append(row)
+        uvs.append(uv)
+    return two_sided(strip(name, rows, uvs))
+
+def spiral(name="Aura", radius=2.4, height=6.0, turns=1.5, width=0.9, taper=0.55, segments=72):
+    rows, uvs = [], []
+    for i in range(segments + 1):
+        u = i / segments
+        a, r = math.tau * turns * u, radius * (1 - taper * u)
+        w = max(width * math.sin(math.pi * u) ** 0.6, 0.01)
+        rows.append([(r * math.cos(a), r * math.sin(a), height * u + s * w / 2) for s in (-1, 0, 1)])
+        uvs.append([(u, v) for v in (0, 0.5, 1)])
+    return two_sided(strip(name, rows, uvs))
+
+def shards(name="Shards", count=9, radius=4.0, length=2.4, seed=3):
+    rng, verts, faces = np.random.default_rng(seed), [], []
+    for i in range(count):
+        a = math.tau * (i + rng.uniform(-0.3, 0.3)) / count
+        out = np.array([math.cos(a), math.sin(a), 0])
+        side, up = np.array([-out[1], out[0], 0]), np.array([0, 0, 1.0])
+        size, lean = length * rng.uniform(0.55, 1.25), rng.uniform(0.5, 0.9)
+        base, tip = out * radius * rng.uniform(0.75, 1), (up * lean + out * (1 - lean)) * size
+        w, k = size * 0.16, len(verts)
+        verts += [tuple(base + side * w - up * 0.3), tuple(base + out * w * 1.3 - up * 0.3), tuple(base - side * w - up * 0.3), tuple(base - out * w - up * 0.3), tuple(base + tip)]
+        faces += [(k + p, k + (p + 1) % 4, k + 4) for p in range(4)] + [(k + 3, k + 2, k + 1, k)]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    mesh.uv_layers.new(name="UVMap")
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+```
+
+## VFX Texture Generator Part 1 Slash Stages
+
+Put this after the mesh generator in the same file. The head stays sharp and bright, the tail is eaten first, and the outer rim dies last.
+
+```python
+def noise(h, w, cells=(4, 4), seed=0, octaves=4):
+    rng, out, total = np.random.default_rng(seed), np.zeros((h, w)), 0.0
+    for k in range(octaves):
+        gy, gx = cells[0] * 2 ** k, cells[1] * 2 ** k
+        grid = rng.random((gy, gx))
+        y, x = np.arange(h) * gy / h, np.arange(w) * gx / w
+        iy, ix = y.astype(int), x.astype(int)
+        fy, fx = y - iy, x - ix
+        fy, fx = (fy * fy * (3 - 2 * fy))[:, None], (fx * fx * (3 - 2 * fx))[None]
+        a, b = grid[iy][:, ix], grid[iy][:, (ix + 1) % gx]
+        c, d = grid[(iy + 1) % gy][:, ix], grid[(iy + 1) % gy][:, (ix + 1) % gx]
+        out += ((a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy) * 0.5 ** k
+        total += 0.5 ** k
+    return out / total
+
+def smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+def write(path, alpha):
+    h, w = alpha.shape
+    rgba = np.ones((h, w, 4), np.float32)
+    rgba[..., 3] = np.clip(alpha, 0, 1)
+    img = bpy.data.images.new("vfx", w, h, alpha=True)
+    img.pixels.foreach_set(rgba[::-1].ravel())
+    img.filepath_raw, img.file_format = path, "PNG"
+    img.save()
+    bpy.data.images.remove(img)
+    return path
+
+def slash_frames(folder, stages=6, size=(256, 1024), seed=2):
+    h, w = size
+    v, u = np.linspace(1, 0, h)[:, None], np.linspace(0, 1, w)[None]
+    streak = noise(h, w, (18, 2), seed, 3)
+    blot = noise(h, w, (5, 9), seed + 1, 4)
+    inner = smooth(0.0, 0.88, v) * (0.35 + 0.65 * smooth(0.35, 0.6, streak + 0.35 * v))
+    rim = smooth(0.74, 0.88, v)
+    body = np.maximum(inner * 0.85, rim) * smooth(0, 0.18, u) * smooth(1.0, 0.985, u) * smooth(1.0, 0.965, v) * smooth(0, 0.05, v)
+    order, paths = 0.55 * u + 0.25 * v + 0.45 * (blot * 0.6 + streak * 0.4), []
+    seen = np.sort(order[body > 0.05])
+    for k in range(stages):
+        gone = seen[int(len(seen) * math.sqrt(k / stages))]
+        keep = smooth(gone - 0.02, gone + 0.05, order) if k else 1.0
+        paths.append(write(f"{folder}/slash_{k}.png", body * keep))
+    return paths
+```
+
+## VFX Texture Generator Part 2 Bursts Smoke and Check
+
+```python
+def polar(size):
+    y, x = np.mgrid[0:size, 0:size]
+    x, y = (x + 0.5) / size * 2 - 1, 1 - (y + 0.5) / size * 2
+    return np.hypot(x, y), np.arctan2(y, x)
+
+def star(path, size=512, rays=8, seed=4):
+    r, a = polar(size)
+    rng = np.random.default_rng(seed)
+    out = np.exp(-(r / 0.16) ** 2)
+    for i in range(rays):
+        d = (a - math.tau * (i + rng.uniform(-0.22, 0.22)) / rays + math.pi) % math.tau - math.pi
+        long, wide = (0.92 if i % 2 == 0 else 0.6) * rng.uniform(0.85, 1), 0.055 * rng.uniform(0.7, 1.3)
+        side, ahead = np.abs(r * np.sin(d)), np.cos(d) > 0
+        out = np.maximum(out, ahead * smooth(1, 0.55, side / np.maximum(wide * (1 - r / long), 1e-4)) * (r < long))
+    return write(path, out * smooth(0.97, 0.9, r))
+
+def shock(path, size=512, seed=5):
+    r, a = polar(size)
+    turn = ((a + math.pi) / math.tau * size).astype(int) % size
+    rough = noise(8, size, (2, 14), seed, 3)[3][turn]
+    edge = 0.86 + 0.05 * (rough - 0.5)
+    return write(path, smooth(edge + 0.02, edge - 0.02, r) * (smooth(edge - 0.1, edge - 0.03, r) + 0.45 * smooth(0.35, edge, r) * smooth(0.35, 0.7, rough + 0.2)))
+
+def crack(path, size=512, arms=9, seed=6):
+    rng, out = np.random.default_rng(seed), np.zeros((size, size))
+    y, x = np.mgrid[0:size, 0:size]
+    def line(p, q, w0, w1):
+        d = q - p
+        t = np.clip(((x - p[0]) * d[0] + (y - p[1]) * d[1]) / max(d @ d, 1e-6), 0, 1)
+        gap = np.hypot(x - p[0] - t * d[0], y - p[1] - t * d[1])
+        np.maximum(out, np.clip(w0 + (w1 - w0) * t - gap + 0.5, 0, 1), out=out)
+    def grow(p, a, w, steps, reach):
+        for i in range(steps):
+            q = p + reach * np.array([math.cos(a), math.sin(a)]) * rng.uniform(0.7, 1.2)
+            line(p, q, w * (1 - i / steps), w * (1 - (i + 1) / steps))
+            if w > size * 0.008 and i and rng.random() < 0.5:
+                grow(q, a + rng.choice((-1, 1)) * rng.uniform(0.5, 1.0), w * 0.5, 3, reach * 0.6)
+            p, a = q, a + rng.uniform(-0.55, 0.55)
+    for i in range(arms):
+        grow(np.array([size / 2, size / 2]), math.tau * (i + rng.uniform(-0.3, 0.3)) / arms, size * 0.02 * rng.uniform(0.6, 1.1), 5, size * 0.085)
+    r, _ = polar(size)
+    return write(path, out * smooth(0.97, 0.85, r))
+
+def smoke_sheet(path, grid=4, size=1024, puffs=11, seed=7):
+    cell, rng = size // grid, np.random.default_rng(seed)
+    sheet = np.zeros((size, size))
+    r, a = polar(cell)
+    y, x = np.mgrid[0:cell, 0:cell]
+    x, y = (x + 0.5) / cell * 2 - 1, 1 - (y + 0.5) / cell * 2
+    where, big = rng.uniform(0, math.tau, puffs), rng.uniform(0.26, 0.42, puffs)
+    far, rough = rng.uniform(0.1, 0.46, puffs), noise(cell * 2, cell * 2, (7, 7), seed, 4)
+    for k in range(grid * grid):
+        t = k / (grid * grid - 1)
+        open_, shift = 1 - (1 - t) ** 2.4, int(t * cell * 0.5)
+        n = rough[shift:shift + cell, shift // 2:shift // 2 + cell]
+        lump = np.zeros((cell, cell))
+        for w, b, f in zip(where, big, far):
+            d = np.hypot(x - math.cos(w) * f * open_, y - math.sin(w) * f * open_ - 0.12 * t)
+            lump = np.maximum(lump, 1 - d / (b * (0.55 + 0.75 * open_)))
+        body = lump + (n - 0.5) * 1.5 * np.clip(lump * 3, 0, 1) * (0.35 + 0.65 * t)
+        alpha = smooth(0.02, 0.16, body - max(0, t - 0.2) * 0.85) * (0.45 + 0.55 * smooth(0.15, 0.75, body)) * smooth(0.9, 0.7, r)
+        row, col = divmod(k, grid)
+        sheet[row * cell:(row + 1) * cell, col * cell:(col + 1) * cell] = alpha
+    return write(path, sheet)
+
+def vfx_check(path, grid=1, margin=0.004):
+    img = bpy.data.images.load(path)
+    w, h = img.size
+    a = np.empty(w * h * 4, np.float32)
+    img.pixels.foreach_get(a)
+    bpy.data.images.remove(img)
+    a = a.reshape(h, w, 4)[::-1]
+    out, cell = [], h // grid
+    if a[..., :3].min() < 0.99:
+        out.append("colour is not pure white: dark fringe")
+    for k in range(grid * grid):
+        y, x = divmod(k, grid)
+        c = a[y * cell:(y + 1) * cell, x * (w // grid):(x + 1) * (w // grid), 3]
+        m = max(1, int(cell * margin))
+        edge = max(c[:m].max(), c[-m:].max(), c[:, :2].max(), c[:, -2:].max())
+        if edge > 0.02:
+            out.append(f"cell {k}: art touches the border ({edge:.2f})")
+        if grid > 1 and k == 0 and c.max() < 0.5:
+            out.append("first frame is almost empty")
+    return out
+```
+
+
+## Studio Measured Blending Unlit Calibration and Sequence Player
+
+Measured Roblox Studio 0.751 lighting/blending rules for exact VFX parity (zero Unreal Engine required):
+
+- **Sqrt-light translucent blending:** Studio blends translucent layers in **square-root light**, not linear light. Compensate textures/alphas with `$ZENITH_MOON_ROBLOX_DEV/scripts/vfx/look.py` + `studio_tone.json` (`MOST = 2.56`, ACES film LUT inversion, EDT edge color bleed, ±0.5 dithering).
+- **Exact unlit `SurfaceAppearance` formula:** black `MeshPart` (`Transparency = 0.02` translucent, `0` solid), `AlphaMode.Transparency`, white `EmissiveMaskContent`/`MetalnessMapContent`/`RoughnessMapContent`, `EmissiveStrength = 256`, and `Color = Color3.new(sqrt(most / 256), sqrt(most / 256), sqrt(most / 256))` (squared law: `(texel/255)^2 * k^2 * 256`).
+- **GUI-to-MeshPart brightness parity:** `BillboardGui`/`SurfaceGui` output scales as `texel * ImageColor3 * alpha * (1 - ImageTransparency) * sqrt(Brightness)`. Match unlit `MeshPart` at **`Brightness = 2.56`** (measured ratio `0.99–1.00`).
+- **Exposure invariance:** invert `Lighting.ExposureCompensation` by multiplying emissive/brightness targets by `2 ^ -ExposureCompensation`.
+- **Sequence Player (`$ZENITH_MOON_ROBLOX_DEV/scripts/vfx/Player.luau`):** pre-clones frame `MeshPart`s hidden via `LocalTransparencyModifier = 1` (toggling `0`/`1` avoids CFrame/parent churn), **pools `BillboardGui`/`SurfaceGui` per atlas page** (swapping `Image` across pages mid-flight causes blank-frame flicker), and runs `warm()` (`PreloadAsync` + **2 `PreRender` frames at `LocalTransparencyModifier = 0.99`** so textures actually upload to the GPU).
+- **Stylized motion brief & cadence:** describe every effect in 4 lines (`"At [phase] the eye follows [path]..."`). On 60fps stepped 2D-in-3D flipbooks, redraw dominant mass every `2–4` frames and thin accents every `1–3` frames—**redraw inside the outline**, not just translate/scale. Track one smoke puff on fixed local axes, cut holes/shear edges, and **never wrap smoke back into flame**. Add **Pull / Vortex** as a core archetype alongside fire/ice/water/wind/earth/lightning.
+- **Registered concept-vs-motion reviewer (`review.py` + `viewer.html`):** offline HTML5 Canvas overlay comparing any concept PNG against a Studio `video_capture` MP4 with **fixed registration** (1 anchor + 1 uniform scale—never warp/rotate reference to hide perspective error). Emits JSON flags for `exact_repeat` frames, `changed_8_pct` dead tails, `vivid_pct`, and `bright_pct`.
+- **Direct binary `.mesh` v2.00 writer (`rbxmesh.py`):** 17-line pure-Python/NumPy exporter creating Roblox `.mesh` v2.00 files without Blender.

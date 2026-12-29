@@ -337,3 +337,11 @@ local function trailWindow(trail: Trail, duration: number, token: {}, current: (
 	task.delay(duration, function() if current() == token then trail.Enabled = false end end)
 end
 ```
+
+
+## Hidden Default Bloom Quirk
+
+In Roblox Studio, a place with **no enabled `BloomEffect`**—including a place containing a `BloomEffect` with `Enabled = false`—still runs Roblox's built-in default bloom on any light/emissive pixel brighter than `2`.
+
+- To truly disable bloom for unlit VFX calibration or clean Edit-mode comparisons, insert an **enabled `BloomEffect`** with `Enabled = true`, `Intensity = 0`, `Size = 0`, and `Threshold = 4`.
+- Snapshot and restore `Lighting`, `Atmosphere`, `Sky`, `Clouds`, and all `PostEffect`s around preview runs (see `$ZENITH_MOON_ROBLOX_DEV/scripts/vfx/Stage.luau` `leave()`).

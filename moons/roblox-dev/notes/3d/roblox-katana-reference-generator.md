@@ -118,7 +118,7 @@ def make_forged_metal_mat(name, base_col, edge_col, metallic=0.88, rough_lo=0.22
     nt = mat.node_tree
     nodes = nt.nodes
     links = nt.links
-    bsdf = nodes.get("Principled BSDF")
+    bsdf = next((n for n in nodes if n.type == "BSDF_PRINCIPLED"), None)
 
     geom = nodes.new("ShaderNodeNewGeometry")
     ramp_p = nodes.new("ShaderNodeValToRGB")
@@ -179,7 +179,7 @@ def make_woven_gold_habaki_mat():
     nt = mat.node_tree
     nodes = nt.nodes
     links = nt.links
-    bsdf = nodes.get("Principled BSDF")
+    bsdf = next((n for n in nodes if n.type == "BSDF_PRINCIPLED"), None)
 
     tex = nodes.new("ShaderNodeTexCoord")
     # Two perpendicular Wave textures multiplied to create crisp woven metallic basket-weave
@@ -242,7 +242,7 @@ def make_cloth_mat(name, base_col, dark_col, rough=0.78, wave_scale=90.0, bump_s
     nt = mat.node_tree
     nodes = nt.nodes
     links = nt.links
-    bsdf = nodes.get("Principled BSDF")
+    bsdf = next((n for n in nodes if n.type == "BSDF_PRINCIPLED"), None)
 
     tex_coord = nodes.new("ShaderNodeTexCoord")
     wave = nodes.new("ShaderNodeTexWave")
@@ -292,7 +292,7 @@ def make_wind_blade_mat():
     nt = mat.node_tree
     nodes = nt.nodes
     links = nt.links
-    bsdf = nodes.get("Principled BSDF")
+    bsdf = next((n for n in nodes if n.type == "BSDF_PRINCIPLED"), None)
 
     uv_node = nodes.new("ShaderNodeUVMap")
     uv_node.uv_map = "UVMap_Straight"
@@ -394,7 +394,7 @@ def make_saya_mat():
     nt = mat.node_tree
     nodes = nt.nodes
     links = nt.links
-    bsdf = nodes.get("Principled BSDF")
+    bsdf = next((n for n in nodes if n.type == "BSDF_PRINCIPLED"), None)
 
     tex = nodes.new("ShaderNodeTexCoord")
     # Combine stretched Voronoi/Noise + Wave so white blotches have organic jagged cloud edges like the photo
@@ -1154,7 +1154,7 @@ def bake_pbr_1k_and_rewire(obj, prefix, res=1024):
     nt = mat.node_tree
     nodes = nt.nodes
     links = nt.links
-    bsdf = nodes.get("Principled BSDF")
+    bsdf = next((n for n in nodes if n.type == "BSDF_PRINCIPLED"), None)
     out_node = next(n for n in nodes if n.type == "OUTPUT_MATERIAL")
 
     # Select only this object
@@ -1365,7 +1365,7 @@ Functions: continued.
 
     def sanitize_procedural_mats_for_gltf():
         for mat in bpy.data.materials:
-            if not mat.use_nodes or "roblox_base_col" not in mat:
+            if not mat.node_tree or "roblox_base_col" not in mat:
                 continue
             nt = mat.node_tree
             nodes = nt.nodes

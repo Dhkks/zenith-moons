@@ -137,3 +137,20 @@ print(("PERF p50_ms=%.2f p95_ms=%.2f fps=%.1f render_cpu=%.2f render_gpu=%.2f dr
 ```
 - **Reading the delta:** `p95_ms` over `16.67` (60 FPS) or `33.3` (30 FPS) means hitches. FPS sits at the Studio cap when there is headroom, so watch `render_cpu`/`render_gpu`: the larger one is the bottleneck (see the Roblox Performance reference triage). A `drawcalls` jump much larger than the asset's unique draw groups means instancing broke (re-import, unique `SurfaceAppearance`, or per-copy colors). Big `tex_mb` growth points to `1024` textures that should be `512`; `tris` growth far above `count x tris` means `RenderFidelity` or streaming is not reducing it. `-1` = stat not readable in this context.
 - **Then the phone:** Studio deltas decide whether an asset is acceptable to try; the final check is still a real mid-range phone at lowest graphics for `10–15 min`.
+
+
+## Executable Asset Gates Roundtrip and GLB Intake Scripts
+
+Companion scripts under `$ZENITH_MOON_ROBLOX_DEV/scripts/mesh/` turn prose `A1–A18` checks into executable gates:
+
+- **`blender_asset_gates.py` (headless Blender):** runs real exit-code `0/1` audits across 4 stages:
+  - `retopo`: quad share (`>= 90%` hero), tris, n-gons, `6+`-edge poles (`< 3%` deforming), non-manifold edges, loose geometry.
+  - `texture`: walks Principled BSDF graphs, audits per-channel resolution, sRGB vs Non-Color space, and **`image_is_flat()`** (flags constant-color `1024px` maps wasting mobile RAM).
+  - `bake`: measures outward/inward ray gaps, rasterizes UV island masks to flag **inward normal texels (`blue < 0.5`)** and non-unit-length vectors, and proves the bake improves shading `>= 5%` over flat output.
+  - `rig`: unweighted verts, `> 4` influences, unnormalized weights, unused deform bones, and a **70° elbow/knee/spine pose bend test** catching collapsed faces (`area < 15%` rest) and stray-weight jumped verts (`> 1%` height far from the bent bone).
+- **`validate_glb.py` & `check_character.py`:** standalone binary `.glb` parsers (no Blender required for `check_character.py`) checking tri budget, applied transforms, pivot/COM, UV `[0,1]`, POT textures, skin `WEIGHTS_0` normalization, and **UV-rasterized used-texel masks** (black gutter pixels never skew albedo/saturation stats).
+- **`roundtrip.py`:** opens exported `.glb`/`.fbx` in a **factory-reset blank Blender** (`disable_bone_shape=True`) and verifies surviving meshes, tris, armatures, bones, clips, images, height (`1%` tol), and ground contact (`lo[2] >= -0.02`).
+- **`blender_remesh_bake.py`:** surface-first QuadriFlow with `surface_kept()` validation (detects silent QuadriFlow tears via welded open edges + `p95 <= 1%` diagonal) and automatic voxel+shrinkwrap fallback.
+- **`mesh_prep.py` + `mesh_geometry.py` + `blender_views.py`:** 6-view orthographic visual+geometry regression gate (symmetric Hausdorff with contact-crease clustering, Silhouette IoU, world-space normal angle, albedo SSIM, and diff `sheet.png`).
+- **`mesh_simplify.mjs` + `mesh_deviation.mjs` + `mesh_gltf.mjs`:** attribute-weighted (UV + normal + vertex color) `meshopt` simplification ladder with per-connected-piece deviation budgeting (`pieces_broken`).
+- **Mandatory Roblox overrides (`$ZENITH_MOON_ROBLOX_DEV/assets/roblox_mesh_spec.json`):** both `validate_glb.py` and `blender_asset_gates.py` now accept `--roblox` (and `--accessory` for the `4,000`-tri cap) to validate directly against `assets/roblox_mesh_spec.json` with no separate `brief.json` required: `<= 20,000` tris/MeshPart (`<= 4,000` accessories), `1` UV set in `[0,1]`, `1` material/mesh, `<= 1024px` PNG/JPG, OpenGL `+Y` normals, `FBX_SCALE_UNITS` + `axis_forward="Z"` + `axis_up="Y"`, `export_vertex_color="ACTIVE"`, `export_draco_mesh_compression_enable=False`. Strip KTX2, WebP, glTF ORM packing, and UV2 lightmaps (not supported by Roblox Importer).

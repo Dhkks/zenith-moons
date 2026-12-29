@@ -4,13 +4,13 @@ Content repo for the moons (signed skill packs) that zenith installs.
 
 ## Layout
 
-Each pack lives in `moons/<id>/`: `moon.json`, `NOTICES.md`, `skills/<skill>/SKILL.md`, `notes/**/*.md`. Text only (`.md` and `.json`).
+Each pack lives in `moons/<id>/`: `moon.json`, optional `NOTICES.md`, `skills/<skill>/SKILL.md`, `notes/**/*.md`, plus optional companion files under `scripts/`, `assets/`, or `skills/<skill>/(assets|scripts|references|templates|evals|tests)/` (allowed companion extensions: `.py`, `.luau`, `.lua`, `.mjs`, `.cjs`, `.js`, `.ts`, `.json`, `.yaml`, `.yml`, `.md`, `.txt`, `.html`, `.css`, `.svg`, `.sh`, `.ps1`, `.npz`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.hdr`, `.shader`, `.rbxm`, `.rbxmx`, `.uplugin`, `.cs`, `.cpp`, `.h`). Files under `notes/` must be `.md`; files at pack or skill root must be `.md` or `.json`.
 
 A skill points to on-demand material with a line like:
 
     - <topic>: notes title="<note title>" section="<## heading>"
 
-The build checks that every reference resolves and that no `##` section is over 6000 characters.
+The build checks that every reference resolves and that no `##` section is over 16000 characters.
 
 ## Build
 

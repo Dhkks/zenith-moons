@@ -237,3 +237,11 @@ local function pointInHurtbox(character: Model, point: Vector3): boolean
 end
 ```
 - **Verify live (Oct 2026 caveats):** Platform body-scale limits, AES rate limits/outfit cap, emote numeric root-speed caps, animation-pack pilot status, and free-UGC reward rules are subject to live policy updates—verify on Creator Dashboard before shipping.
+
+
+## Automated Cranial BVH Hair and Headgear Fitting
+
+When adapting existing rigged hairstyles or headgear onto custom Roblox heads, R15 rigs, or Dynamic Heads, run `$ZENITH_MOON_ROBLOX_DEV/scripts/mesh/fit_hair.py --roblox`:
+
+- Preserves the hair armature, bones, skin weights, materials, and multi-object style meshes while fitting in evaluated world space.
+- Passing `--roblox` automatically converts mm thresholds to Roblox studs (`1 stud = 0.28 m`; emits both `*_mm` and `*_studs` metrics), creates a `HairAttachment` Empty on the skull crown and includes it in the GLB export, checks evaluated triangles against `--max-tris` (default `4000`, folding `ugc_tri_pass` into `result["pass"]`), and disables Draco compression.

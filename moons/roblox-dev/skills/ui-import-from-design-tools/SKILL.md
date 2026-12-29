@@ -49,3 +49,5 @@ Export each static piece of a mockup as its own PNG, upload it, and rebuild the 
 - Stroke scaling and pixel grid fix: notes title="Roblox UI Kits and Styles reference" section="Pure Component Kit Architecture and Contract Naming"
 - Bar fill with a gradient cut: notes title="Figma-to-studio reference" section="Bake or live"
 - Hover, press and glow effects: notes title="Ui-juice reference" section="Effect attributes"
+
+- AI concept to layered RGBA decomposition, trimmed-sprite pivot math, offline lab, and world-off proof: notes title="UI import reference" section="AI Concept to Layered GUI Decomposition and Pivot Math"

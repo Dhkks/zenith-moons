@@ -159,3 +159,15 @@ for _, s in skipped do warn("skipped " .. s) end
 3. Switch Studio device emulation to a phone (landscape), a tablet and VGA (4:3). Look for stretched art (missing container aspect or a `Stretch` image), text overflow, clipped glows, buttons under the touch controls, and strokes too thick or thin.
 4. Fix what was missed by the Ultra Scale pass (any piece still with Offset), then repeat. Max 3 rounds; then tell the user what still differs.
 5. `start_stop_play` for effects and scripts, then stop Play before editing again.
+
+
+## AI Concept to Layered GUI Decomposition and Pivot Math
+
+When starting from an AI-generated GUI concept instead of a pre-sliced Figma/PSD file, decouple **Look**, **Motion**, and **Still Art** independently:
+
+1. **Generate an offline brief (`$ZENITH_MOON_ROBLOX_DEV/scripts/gui/brief.mjs`):** zero-dependency Node 20+ script producing `concept.txt`, `layers.txt` (5-layer decomposition prompt), and `design.json` (palette tokens, typography, millisecond motion keyframes, 17-node layer hierarchy with parent/role/fit/z/pivot/interactive flags).
+2. **Generate and decompose (`$ZENITH_MOON_ROBLOX_DEV/scripts/gui/google.mjs`):** zero-dependency Node 20+ helper supporting `concept`, `alpha` (`background: 'transparent'`), and `layers` (splits 1 concept PNG into 3–6 full-canvas aligned RGBA PNGs back-to-front). Dry-runs by default; pass `--run` with `GEMINI_API_KEY`. Validates PNG signature, `IHDR`, `IDAT`, `IEND`, alpha presence on layers `> 0`, matching dimensions, and aspect ratio drift `< 1.5%` (writes `check.json`).
+3. **Audition offline (`$ZENITH_MOON_ROBLOX_DEV/assets/gui_lab.html`):** single-file interactive HTML lab testing all 3x4 Look x Motion combinations, toggling World vs Grid (`B`) mid-transition, replaying (`R`), and hiding individual layer groups before importing anything to Studio.
+4. **Trimmed-sprite pivot preservation:** when re-aligning trimmed transparent PNG exports onto a scaled canvas, compute the pivot with `anchor = (x + u*w, y + v*h)` so elements never jump or drift across aspect ratios.
+5. **Mid-transition scenery-toggle proof:** toggle the 3D world/baseplate off *while* a menu open/close animation is running (without hiding the UI) to prove interactive layers, frames, and patterns are genuinely separated from baked background art.
+6. **24fps logo/title entrance beat sheet:** author titles from a settled resting pose back to frame 0 (`48` frames at 24fps = `2s`), keeping logo marks and text on separate editable layers.

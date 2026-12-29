@@ -182,3 +182,16 @@ local function placeWallLine(from: Vector3, to: Vector3, opts: { pitch: number, 
 	return placed
 end
 ```
+
+
+## Sculpting Anatomy Creature Cloth and Retopo Craft
+
+Tool-agnostic sculpting and topology rules usable directly in **Blender Sculpt Mode** (free, macOS and Windows) or headless `bpy`:
+
+- **Head & eye anatomy:** block cranial mass and facial mass separately first ("Pacman" profile, never stick features on an undivided egg). Canon: crown-to-hairline `1/6 H`, three equal thirds, eyes at `1/2 H`. Seat eyeballs **high in the orbit** and rotate each eye **`3–7°` outward (~5° kappa angle)**—straight-ahead `90°` eyes look cross-eyed. Upper lid wraps eyeball; upper lip overhangs lower; chin slopes back.
+- **Body force chains & landmarks:** only active load-bearing muscles tense; antagonists stay soft. Bony landmarks (sternum, clavicle, acromion, scapula spine, C7, iliac crest) read as *depressions* on muscular builds and *protrusions* on lean ones. Scapula rotates `~30°` at `90°` arm raise. Hand length ≈ chin-to-hairline; middle finger ≈ half the hand.
+- **Creature design pyramid:** **Story -> Biology/habitat -> Appeal** (cut spikes that break function). Anchor broad silhouette in a familiar animal metaphor, save alien features for close-up detail, resolve both open and closed mouth articulation, and detail horns straight with odd radial symmetry (`8, 5, 3`) before bending. Break symmetry on **big forms** (skull mass, one orbit, jaw corner, horn angle)—not just surface scars.
+- **4 cloth-fold rules:** every fold originates at a **tension point**, **never terminates alone** (must resolve into another fold, seam, hem, or edge), compresses heavily near tension and relaxes outward, and uses 4 tightness types: **drop/curtain**, **diaper/zigzag**, **X compressed**, and **Y split**.
+- **Deformation retopology:** always retopologize a **neutral** face (`3–4` concentric eye/mouth loops for games, outer mouth loop climbing the nasolabial fold). Keep limb rings closed with zero spirals. Mask/explode bake danger zones (eyes, mouth, armpits, between fingers, crotch) before Cycles baking so rays never hit opposing surfaces.
+- **AI-mesh sculptural cleanup rubric:** treat raw AI/scan meshes as *form reference*, not finished topology. Thicken thin shells before remeshing so hole-fillers do not bridge across; separate fused parts; replace uniform AI noise/balloon surfaces with stated planes, clear tuck/overlap edges (brow over eye, lip over teeth), and quiet rest zones.
+- **Headless Blender connected cages:** start custom humanoids from `$ZENITH_MOON_ROBLOX_DEV/scripts/mesh/build_hand.py` (palm + 5 staggered webbed digits + `bridge_wrist_loops()`) and `build_upper_body.py` (open neck/waist/wrist loops, zero booleans).

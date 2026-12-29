@@ -196,3 +196,18 @@ ac.p += p * ep; ac.E += e; ac.EP += ep; ac.n += 1
 - **Replication:** Lua `Transform` writes do not replicate; build a batched, throttled state relay with late-joiner sync requests (`what is playing, time, weight, speed`).
 - **Parallel Luau:** Sampling is pure math (Actors) while `Transform` writes stay serial—only pays off above `~30` visible rigs. Reuse scratch tables (`acc`, `groupS`, `groupSP`) to avoid GC spikes.
 - **Pre-ship A/B checklist:** Diff against `Animator:StepAnimations` on uneven/even, eased/Linear, large-turn, and 5-track blends (`< 1°` max error); verify `t = 0`, end, and loop-wrap markers; test Stop/Play/AdjustWeight mid-fade and runtime joint add/remove; re-run A/B after major Roblox engine updates.
+
+
+## Studio JSON Keyframe Importer and BVH Intake
+
+Use `$ZENITH_MOON_ROBLOX_DEV/scripts/anim/keyframes.luau` to load Blender-exported JSON motion into Roblox Studio as a playable `KeyframeSequence` with zero uploads:
+
+- **Handles both `Motor6D` and `AnimationConstraint`:** modern R15 rigs created via `Players:CreateHumanoidModelFromDescription` use `AnimationConstraint`, which silently freezes under `Motor6D`-only loaders. `keyframes.luau` resolves both transparently via `T = C0^-1 * P^-1 * C * C1`.
+- **Root motion and rubber stretch:** normalizes root translation by body height, supports `IN_PLACE` travel subtraction, and supports optional cartoon scale/stretch poses.
+- **Zero-upload playtest:** outputs into `ServerStorage.PRCombos_DELETE` for immediate `KeyframeSequenceProvider:RegisterKeyframeSequence` preview.
+
+For external motion capture (Mixamo, SMPL, RGB MoCap), use `$ZENITH_MOON_ROBLOX_DEV/scripts/anim/bvh_in.py`:
+
+- **Twist-preserving conversion:** converts Y-up BVH directly into Roblox-axis R15 full-rotation matrices (preserving forearm twist instead of dropping roll).
+- **2-character takes:** supports `--align` for synchronized multi-character mocap clips plus automatic or imported foot-contact flags.
+- **Official R6 block measurements:** `$ZENITH_MOON_ROBLOX_DEV/assets/r6_measurement.json` stores exact native Studio `R6.rbxmx` CFrames, sizes, and child bounds for verification.

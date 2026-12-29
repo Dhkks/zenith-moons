@@ -22,6 +22,7 @@ Create compliant Marketplace UGC (rigid accessories, body bundles, emotes, layer
 - **Keep try-on and commerce server-authoritative.** Never send a client-created `HumanoidDescription` over a `RemoteEvent` (arrives `nil`); send validated numeric asset IDs only, classify via cached `GetProductInfoAsync`, rebuild from `baseDescription` with a latest-wins throttled queue, and preview locally in a `ViewportFrame`. Verify `PromptPurchaseFinished` with `PlayerOwnsAssetAsync` + retry backoff.
 - **Decouple gameplay hitboxes and camera from avatar visuals.** Never measure body height with `Model:GetExtentsSize()` (includes tall hats). Filter accessories out of raycasts or use fixed yaw-only server hurtboxes + `SingleCollider` (`Avatar Settings`), and remember `JumpHeight` does not scale with avatar height while `Head` eye height does.
 - **Treat Marketplace Limited switches as irreversible.** Enabling `Resellable` cannot be undone and permanently disables restocking; creator ownership cannot be transferred after upload; re-publishing an item as Limited violates "overly similar" rules.
+- **Anime hair, face or outfit: use `roblox-anime-characters`.** It holds the tested lock, face and clothing generator and the checks for bare scalp, covered eyes and skin that shows through clothes.
 
 ## Workflow
 
@@ -39,3 +40,5 @@ Create compliant Marketplace UGC (rigid accessories, body bundles, emotes, layer
 - HumanoidDescription cache/async APIs, AccessoryBlob traps, and DataStore outfit codec: notes title="Roblox Avatars and UGC reference" section="HumanoidDescription and Outfit Persistence"
 - AvatarEditorService catalog browsing, inventory permissions, and secure server try-on: notes title="Roblox Avatars and UGC reference" section="AvatarEditorService and Secure Try-On"
 - Avatar Settings collision modes, body measurement, yaw-only hurtboxes, and PvP/obby fairness rules: notes title="Roblox Avatars and UGC reference" section="Avatar Body Scale Collision and Gameplay Fairness"
+
+- Automated cranial BVH hair and headgear fitting (`fit_hair.py`): notes title="Roblox Avatars and UGC reference" section="Automated Cranial BVH Hair and Headgear Fitting"

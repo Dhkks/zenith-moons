@@ -39,3 +39,5 @@ Generate, clean up, score, and ship AI-assisted Roblox assets and runtime AI fea
 - Hard numeric gates, blind 3-reviewer scoring, frozen generators, and ledgers: notes title="Roblox AI Generation reference" section="Automated QA Scoring and Blind Review"
 - Roblox AI moderation, maturity ratings, vendor licenses, and copyright ownership: notes title="Roblox AI Generation reference" section="Roblox AI Policies Copyright and Provenance"
 - Blind Review Panel Variance and Version Archiving: notes title="Roblox AI Generation reference" section="Blind Review Panel Variance and Version Archiving"
+
+- Part-by-part AI 3D generation (7x density) and automated high-to-low bake/remesh scripts: notes title="Roblox AI Generation reference" section="Part-by-Part AI 3D Generation Strategy"

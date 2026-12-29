@@ -117,3 +117,12 @@ local function inRollout(userId: number, percent: number, salt: string): boolean
 end
 ```
 - **Release gates & rollback:** Isolate staging data (`TestProfileKey` never set before Play), clear previews/debug flags, sweep all scripts (`loadstring` + `< 195,000` chars), pass UI/audio/kit (`<= 2,500` instances) gates, choose **Drain** (cosmetic) vs **Migrate** (standard) vs **Shut Down All** (security/breaking schema; make readers forward-tolerant), and roll back in order: **Kill switch (seconds) -> Revert place version (minutes) -> Hotfix**.
+
+
+## Zero-Upload Preview Batch Uploader and Occluded Capture
+
+Companion scripts in `$ZENITH_MOON_ROBLOX_DEV/scripts/vfx/` provide a complete local-preview, upload, and visual-regression loop (100% Unreal-free):
+
+- **Zero-upload Edit preview (`Kit.luau`):** write assets under `<RobloxStudio>/content/<dir>` and load them with `rbxasset://<dir>/...` via `AssetService:CreateEditableImageAsync` and `AssetService:CreateMeshPartAsync`. To pass UTF-8 Luau/JSON scripts into Studio without HTTP or file access, encode text into RGB pixels of a PNG and decode with `ReadPixelsBuffer`.
+- **Resumable in-Studio batch uploader (`Publish.luau`):** uploads via `AssetService:CreatePlatformContentAsync` (no Open Cloud API key needed). Guards behind explicit `{ Yes = true }`, checkpoints progress in `ReplicatedStorage.NiagaraKits.Sent_<short>`, backs off on `RateLimited` (`RetryAfter`), retries transient `UploadFailed`, stops immediately on `ContentRejected`, and substitutes a **64x64 noisy near-white texture (`pale()`, RGB 250–255)** because flat solid-color white maps get rejected by Roblox moderation.
+- **Occluded-window Studio filming & SSIM diff (`Stage.luau`, `studio.py`, `compare.py`):** captures Studio on Windows even when occluded behind other windows using `windows-capture`, detects viewport bounds via a magenta calibration flash, reads 14-bit 4x4px binary corner frame tags, waits for the 2nd appearance of each frame to avoid tearing, and scores MAE/255, `% > 24`, and grayscale SSIM over the lit-pixel mask (`dilate(max > 12, 9x9)`). Sanity rule: *a check that cannot fail proves nothing*—intentionally drop one layer to verify the diff score degrades.

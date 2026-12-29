@@ -4,3 +4,4 @@ curation/jobs/
 curation/out/
 curation/logs/
 research/spike/
+__pycache__/

@@ -120,3 +120,11 @@ Empirical blind-review audits across AI-generated Roblox assets and animations e
 - **Back up every scored version before rebuilding:** Archive the exact contact sheet, preview media, clip/module, and review JSON for every scored attempt before generating or editing the next version.
 - **Ship the highest panel-scored version, not the latest:** Rebuilds frequently regress (e.g., `v5` scoring `7.3` vs `v4` at `8.3`, or a redesign dropping `7.7 -> 5.7`). Compare against archived backups and ship the best-scoring panel version.
 - **Honest catalogue reporting:** Log in the attempt ledger which version shipped and why, and display **only** the latest panel score of the actually shipped version in your asset catalogue.
+
+
+## Part-by-Part AI 3D Generation Strategy
+
+When generating complex characters, weapons, or hero props with external 3D AI services (Tripo, Rodin, Meshy, Cube3D):
+
+- **Generate part-by-part, not whole-mesh:** measured runs show splitting a hero asset into separate AI generations (e.g. head, torso, arm, weapon blade, hilt) yields up to **`7×` higher effective face and texel density** per part compared to one monolithic generation. Anchor parts cleanly in Blender before final assembly.
+- **Automated high-to-low cleanup:** run `$ZENITH_MOON_ROBLOX_DEV/scripts/mesh/bake_ai_mesh.py` (separate outward/inward gap-sizing baker + flat `1024px` OpenGL `NormalMap` PNG for Roblox `SurfaceAppearance`) and `$ZENITH_MOON_ROBLOX_DEV/scripts/mesh/blender_remesh_bake.py` (surface-first QuadriFlow with tear check + voxel/shrinkwrap fallback).

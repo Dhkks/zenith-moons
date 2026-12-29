@@ -37,3 +37,5 @@ Direct, author, wire, and verify readable Roblox story cutscenes and combat awak
 - Blender 5 cutscene filmset contract, 24 mm vertical FOV, presentation split, and R15/R6 rig bridge: notes title="Roblox Cutscene Production reference" section="Blender Cutscene Filmset Export and Rig Bridge"
 - Cutscene runtime schema, triggers, awakenings, manga 2D FX, costumes, held props, and limits: notes title="Roblox Cutscene Production reference" section="Roblox Cutscene Runtime Awakenings and Manga 2D FX"
 - Studio MCP capture/camera traps, GateGuard 3-point lights and postmortem, and blind-review rubric: notes title="Roblox Cutscene Production reference" section="Studio MCP Cutscene Testing Capture and Blind Review"
+
+- Automated Blender frame/floating audit and Rec.709 look-drift gate: notes title="Roblox Cutscene Production reference" section="Automated Frame Audit and Look-Drift Gate"

@@ -23,6 +23,7 @@ Author readable, frontal-accurate, mobile-safe combat and ability VFX in Roblox 
 - **Client renders, server validates.** Caster predicts on input; server validates shape/range/cooldown/token bucket, resolves hits, and broadcasts one 6-field payload to players within `250` studs (persistent states use character Attributes). Never run VFX loops on the server.
 - **One Heartbeat stepper, Emit bursts, zero leaks.** Set `Anchored = true`, `CanCollide/CanQuery/CanTouch/CastShadow = false` on all VFX parts. Use `ParticleEmitter:Emit()` (never leave burst emitters enabled), pool emitters/decals, guard steps with `pcall`, and add `Debris` safety nets.
 - **Enforce mobile and preload limits.** Keep textures white/greyscale + alpha, `1024x1024` flipbooks with Trim OFF, `PreloadAsync` on equip (`20–60 s` grace for fresh uploads), and scale/cull onlookers (`0.5x`, drop decor `> 160` studs, cull `> 220` studs, live cap `900` PC / `360` touch). Never cull gameplay telegraphs.
+- **Generate the slash, ring, crack and smoke assets.** When Blender is available, use the VFX generator for exact UVs, clean alpha and real erosion stages, and run `vfx_check` on every picture before upload. Use generated pictures from a model only for shapes that the generator does not make.
 
 ## Workflow
 
@@ -41,3 +42,9 @@ Author readable, frontal-accurate, mobile-safe combat and ability VFX in Roblox 
 - Six elemental VFX kits, approved ice-ball cast-to-explosion timing, and material-aware impact sparks/decals: notes title="Roblox VFX Combat and Recipes reference" section="Elemental Kits Ice Ball and Material Impacts"
 - Greyscale flipbook authoring, alpha-halo fixes, and Blender sRGB-to-linear preview calibration: notes title="Roblox VFX Combat and Recipes reference" section="Flipbook Textures and Preview Calibration"
 - Server-validated VFX replication payloads, performance budgets, `estimateCost`, `FxGovernor`, and ambient sleepers: notes title="Roblox VFX Combat and Recipes reference" section="VFX Replication and Performance Budgets"
+- What the VFX generator makes, its rules, and unlit glow on see-through meshes: notes title="Roblox VFX Combat and Recipes reference" section="VFX Asset Generator Method and Unlit Glow"
+- Blender code for crescent, ring, spike, spiral and shards: notes title="Roblox VFX Combat and Recipes reference" section="VFX Mesh Generator"
+- Blender code for the slash texture and its erosion stages: notes title="Roblox VFX Combat and Recipes reference" section="VFX Texture Generator Part 1 Slash Stages"
+- Blender code for star, shock ring, ground crack, smoke flipbook and the texture check: notes title="Roblox VFX Combat and Recipes reference" section="VFX Texture Generator Part 2 Bursts Smoke and Check"
+
+- Measured Studio sqrt-light blending, unlit formula, per-page pooled Sequence Player, `rbxmesh`, and concept-vs-motion reviewer: notes title="Roblox VFX Combat and Recipes reference" section="Studio Measured Blending Unlit Calibration and Sequence Player"

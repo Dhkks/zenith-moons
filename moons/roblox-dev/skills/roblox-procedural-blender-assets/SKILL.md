@@ -12,8 +12,9 @@ Generate repeatable, gate-tested Roblox props, creatures, buildings, weapons, an
 - Writing headless Blender 5.x Python build scripts (avoiding Blender 5 compositor, Glare, Eevee, bmesh freed-slot, and Principled BSDF API gotchas).
 - Building procedural stylized creatures via SDF + surface nets + QuadriFlow + mirror + Cycles EMIT painted gradients, or voxel-remeshed low-poly creatures from flat reference/concept sheets.
 - Scripting parametric modular buildings (gable roof math, zero floating shells), stylized shop stands, tree sets, forged weapons, or iterative reference-image-to-Roblox-model loops.
-- Modeling katanas, swords, guards, wrapped grips, haori, kimono or other anime gear with stacked 3D detail on the R6/R15 rig reference.
+- Modeling traditional Japanese katanas, guards, wrapped grips, haori, kimono or other anime gear with stacked 3D detail on the R6/R15 rig reference.
 - Authoring procedural mesh VFX packs (slashes, bursts, fire auras, lightning, dash presentations) in Blender and porting them to client-side Roblox instances.
+- For reference-image-matched assets (including non-katana anime/fantasy swords, props, creatures, vehicles, scenes), use `roblox-reference-modeling`. For blocky R15 anime characters, hair locks, faces, and outfits, use `roblox-anime-characters`.
 
 ## Rules
 
@@ -37,9 +38,6 @@ Generate repeatable, gate-tested Roblox props, creatures, buildings, weapons, an
 - Layered-detail katanas, rimmed tsuba, airtight diamond tsuka wrap generator, and weapon delivery: notes title="Roblox Procedural Blender Assets reference" section="Layered-Detail Katanas and Weapon Hardware"
 - Organic Bezier tsubas, openwork coiled creatures, wavy Kris blades, rock-chipped edges, bandage/diagonal wraps, dual-wield + chain weapons, and multi-branch monolithic blades with 3D organic veins and stylized anime eyes: notes title="Roblox Procedural Blender Assets reference" section="Non-Standard Weapons Organic Tsubas and Sculpted Relief"
 - Ornate crucifix greatswords (Yoru), 2D Bezier swallowtail crossguards with enamel depth separation, 3D filigree, cabochon gems, blade-face langets, circular-cutout cleavers (Tengen), vertical Kanji, and forged catenary chains: notes title="Roblox Procedural Blender Assets reference" section="Ornate Greatswords Crossguards and Jewel Inlays"
-- Gyomei chained prop, final Anime Katana file names, silhouette and GLB validation baseline: notes title="Roblox Procedural Blender Assets reference" section="Gyomei Chained Prop Reference"
-- Cedar Ridge wooden katana (bokken), maple_katana project files, wood grain and export checks: notes title="Roblox Procedural Blender Assets reference" section="Cedar Ridge Wooden Katana Reference"
-- Inosuke improved dual katanas, indigo and ivory art direction, paired and individual GLB checks: notes title="Roblox Procedural Blender Assets reference" section="Inosuke Indigo and Linen Dual Katana Reference"
 - Complete tested katana + saya generator to adapt (shared arc, pinwheel tsuba, crossing-ring ito, 1K bakes, complete and divided GLB export); read every code part in order: notes title="Roblox Katana Reference Generator" section="How to Use the Katana Reference Generator"
 - Automated Asset QA gate, exploded baking, ray extrusion/cage, and PBR map color spaces: notes title="Roblox Procedural Blender Assets reference" section="Blender 5.3 Asset QA Gate and Cycles Baking"
 - R6/R15 rig reference file, haori/kimono with real volume, procedural patterns, and Emission baking: notes title="Roblox Procedural Blender Assets reference" section="Blender-Painted Garments and the Roblox Rig Reference"
@@ -49,3 +47,5 @@ Generate repeatable, gate-tested Roblox props, creatures, buildings, weapons, an
 - Modular log cabin, shop stand, low-poly tree set, and forged weapon recipes: notes title="Roblox Procedural Blender Assets reference" section="Procedural Architecture Props Trees and Weapons"
 - Reference-image-to-model iterative pipelines and Luau asset manifest patterns: notes title="Roblox Procedural Blender Assets reference" section="Reference-to-Model Pipelines and Luau Manifests"
 - Procedural Blender mesh VFX packs, R15 dash presentation, and Eevee-to-Roblox translation: notes title="Roblox Procedural Blender Assets reference" section="Procedural Mesh VFX Packs and Presentation Translation"
+
+- Blender 5 gotchas, AI-mesh outward/inward gap baker, geological rock builder, sculpt busyness check, clean-room botanical trees, and utility kits: notes title="Roblox Procedural Blender Assets reference" section="Blender 5 Gotchas AI Mesh Baking Rocks Foliage and Utility Kits"

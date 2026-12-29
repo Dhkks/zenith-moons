@@ -307,3 +307,13 @@ When generating (`generate_texture`) or commissioning chunky cartoon UI icons, e
 - **Silhouette & outline:** One bold rounded shape tilted `15–25°`, filling `~75%` of the tile, enclosed by a uniform dark-navy ink outline (`~#1C2440`, `6–8%` of icon width—never thin, never pure black).
 - **Crisp two-tone split & specular shine:** Consistent **top-left** light across the entire set. Split body cleanly along the main ridge into a bright lit facet and a cool shaded facet (no blurry generic gradients). Add a pure-white tapering specular band just inside the lit outline fading out halfway (hard inner edge + soft tail = gloss; all-soft reads matte, all-hard reads flat cel), a tiny white tip glint, a faint lighter bounce rim on the shade edge, and at most a subtle low-opacity ink drop shadow (no outer glow).
 - **Icon hygiene & licensing:** Pick **one** icon finish per screen (never mix flat and glossy icons). Upload your own verified assets via `upload_image` rather than pasting random IDs found online. Ship only original or clearly licensed packs (for example CC0 rank/key icon sets); treat unlicensed reference folders strictly as visual study material.
+
+
+## Additional Art-Direction Archetypes and Look-Motion Split
+
+In addition to the 6 core genre themes, three cross-genre GUI aesthetics keep silhouettes distinct from default glossy panels:
+
+- **Paper pixel:** smooth warm watercolor paper + deep indigo ink/glass, with tiny stepped pixel nicks **strictly on icon silhouettes** while keeping typography and interiors crisp and smooth.
+- **Minimal fantasy:** light ivory silk + deep jade enamel + engraved thin brass orbital arcs leading the eye toward the active selection (clean, luminous alternative to heavy gothic dark fantasy).
+- **Futuristic ticket-cut:** prismatic translucent glass + fine diamond lattice scaled to `1/5` of the panel's short edge + chamfered ticket-cut silhouettes.
+- **Keep Look and Motion orthogonal:** never hard-code one motion style inside a skin preset. Test combinations in `$ZENITH_MOON_ROBLOX_DEV/assets/gui_lab.html` before wiring Studio `ScreenGui`s.

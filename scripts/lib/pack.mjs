@@ -1,8 +1,16 @@
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, relative, basename, extname, sep } from "node:path";
 
-export const MAX_SECTION = 6000;
+export const MAX_SECTION = 16000;
 const REF = /notes title="([^"]+)" section="([^"]+)"/g;
+const TEXT_EXTS = new Set([".md", ".json"]);
+const COMPANION_EXTS = new Set([
+  ".py", ".luau", ".lua", ".mjs", ".cjs", ".js", ".ts", ".json", ".yaml", ".yml",
+  ".md", ".txt", ".html", ".css", ".svg", ".sh", ".ps1", ".npz", ".png", ".jpg",
+  ".jpeg", ".webp", ".hdr", ".shader", ".rbxm", ".rbxmx", ".uplugin", ".cs", ".cpp", ".h",
+]);
+const isCompanionPath = (r) =>
+  /^(assets|scripts)\//.test(r) || /^skills\/[^/]+\/(assets|scripts|references|templates|evals|tests)\//.test(r);
 
 export function parseFront(text) {
   const m = text.replace(/^﻿/, "").match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
@@ -56,8 +64,17 @@ export function validate(dir) {
     if (!manifest[k]) errors.push(`moon.json: missing ${k}`);
 
   const files = walk(dir);
-  for (const f of files)
-    if (![".md", ".json"].includes(extname(f).toLowerCase())) errors.push(`${rel(f)}: not text (only .md and .json allowed)`);
+  for (const f of files) {
+    const r = rel(f);
+    const ext = extname(f).toLowerCase();
+    if (r.startsWith("notes/")) {
+      if (ext !== ".md") errors.push(`${r}: notes must be .md`);
+    } else if (isCompanionPath(r)) {
+      if (!COMPANION_EXTS.has(ext)) errors.push(`${r}: unsupported companion file type ${ext || "(none)"}`);
+    } else if (!TEXT_EXTS.has(ext)) {
+      errors.push(`${r}: not text (only .md and .json allowed outside assets/ and scripts/)`);
+    }
+  }
 
   for (const [cat, skills] of Object.entries(manifest.categories ?? {}))
     for (const s of skills)

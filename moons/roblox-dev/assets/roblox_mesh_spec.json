@@ -1,0 +1,176 @@
+{
+  "project": "roblox-default",
+  "engine": "roblox",
+  "axes": {
+    "blender_up": "Z",
+    "blender_front": "-Y",
+    "gltf_front": "+Z",
+    "export_yup": true
+  },
+  "units_m": 0.28,
+  "reference_dims_studs": {
+    "r15_height": 5.0,
+    "door": [4.0, 8.0],
+    "storey": 11.0
+  },
+  "paths": {
+    "export": "export",
+    "placeholder": "export/_placeholder",
+    "src": "src",
+    "tex": "src/tex",
+    "review": "review",
+    "manifest": "manifest.json",
+    "materials": "materials.json",
+    "materials_dir": "materials"
+  },
+  "naming": {
+    "id_regex": "^[a-z][a-z0-9_]*[a-z0-9]$",
+    "node_regex": "^[A-Za-z][A-Za-z0-9_]*$",
+    "material_regex": "^[A-Za-z][A-Za-z0-9_]*$",
+    "texture_regex": "^[A-Za-z0-9_]+_(ColorMap|NormalMap|RoughnessMap|MetalnessMap|bc|n|r|m|e)$",
+    "lod_suffix": "_lod{n}",
+    "col_suffix": "_col",
+    "broken_suffix": "_Damaged"
+  },
+  "categories": {
+    "env": {
+      "prefix": "env_",
+      "export_dir": "env",
+      "src_dir": "env",
+      "pivot": "bottom_center",
+      "budget_class": "kit",
+      "density_class": "kit",
+      "lightmap_uv": false,
+      "colliders": ["box", "hull", "mesh"],
+      "required_props": []
+    },
+    "prop": {
+      "prefix": "prop_",
+      "export_dir": "props",
+      "src_dir": "props",
+      "pivot": "bottom_center",
+      "budget_class": "prop",
+      "density_class": "prop",
+      "lightmap_uv": false,
+      "colliders": ["box", "hull", "mesh"],
+      "required_props": []
+    },
+    "wpn": {
+      "prefix": "wpn_",
+      "export_dir": "props",
+      "src_dir": "props",
+      "pivot": "custom",
+      "budget_class": "hero",
+      "density_class": "hero",
+      "lightmap_uv": false,
+      "colliders": [],
+      "required_props": []
+    },
+    "char": {
+      "prefix": "char_",
+      "export_dir": "char",
+      "src_dir": "char",
+      "pivot": "bottom_center",
+      "budget_class": "char_body",
+      "density_class": "char_body",
+      "lightmap_uv": false,
+      "colliders": [],
+      "required_props": []
+    },
+    "accessory": {
+      "prefix": "acc_",
+      "export_dir": "accessories",
+      "src_dir": "accessories",
+      "pivot": "center",
+      "budget_class": "accessory",
+      "density_class": "char_head",
+      "lightmap_uv": false,
+      "colliders": [],
+      "required_props": []
+    },
+    "vehicle": {
+      "prefix": "veh_",
+      "export_dir": "vehicles",
+      "src_dir": "vehicles",
+      "pivot": "bottom_center",
+      "budget_class": "vehicle",
+      "density_class": "hero",
+      "lightmap_uv": false,
+      "colliders": ["box", "hull"],
+      "required_props": []
+    },
+    "dec": {
+      "prefix": "dec_",
+      "export_dir": "dec",
+      "src_dir": "env",
+      "pivot": "bottom_center",
+      "budget_class": "decal",
+      "density_class": "prop",
+      "lightmap_uv": false,
+      "colliders": [],
+      "required_props": []
+    }
+  },
+  "budgets": {
+    "kit": 5000,
+    "prop": 5000,
+    "accessory": 4000,
+    "hero": 15000,
+    "vehicle": 15000,
+    "char_body": 10742,
+    "char_head": 4000,
+    "meshpart_hard_max": 20000,
+    "decal": 200
+  },
+  "texel_density": {
+    "kit": 51.2,
+    "prop": 51.2,
+    "hero": 102.4,
+    "char_body": 102.4,
+    "char_head": 204.8,
+    "roof": 25.6,
+    "distance": 25.6
+  },
+  "texel_density_tolerance": 0.4,
+  "lod": {
+    "min_tris": 20000,
+    "ratios": [1.0],
+    "ratio_tolerance": 0.12
+  },
+  "collision": {
+    "prop": "roblox_collision",
+    "kinds": ["box", "hull", "mesh"],
+    "max_convex_verts": 64
+  },
+  "uv": {
+    "uv0": "UVMap",
+    "uv1": null,
+    "lightmap_res": null,
+    "lightmap_padding_px": 0
+  },
+  "textures": {
+    "max_px": 1024,
+    "power_of_two": true,
+    "format": "png",
+    "normal_convention": "opengl",
+    "embed": true,
+    "loose_copy": true
+  },
+  "materials": {
+    "workflow": "metallic_roughness",
+    "separate_maps": true,
+    "max_kit_material_sets": 1,
+    "albedo_srgb_min": 0.02,
+    "albedo_srgb_max": 0.94,
+    "albedo_clip_fraction_max": 0.005,
+    "roughness_min_mean": 0.25
+  },
+  "roblox": {
+    "max_tris_per_mesh": 20000,
+    "max_tris_accessory": 4000,
+    "max_uv_sets": 1,
+    "max_materials_per_mesh": 1,
+    "max_texture_px": 1024,
+    "allow_draco": false
+  }
+}

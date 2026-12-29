@@ -3,7 +3,7 @@ title: Roblox UI Motion Text and L10n reference
 ---
 
 <!-- tldr:start -->
-Reference for Roblox UI motion, typography, and localization: centralized `Motion` tokens, five motion verbs, perception bands, `sqrt(px)` distance scaling, interruption/retargeting math, `TweenService:SmoothDamp`, stagger caps, `FontFace` and removed `Gotham*` migration, `MaxVisibleGraphemes` typewriters, `GetTextBoundsAsync`, RichText escaping and `UIStroke` `7%` glyph-counter rules, 3-sig-fig number formatting, and `LocalizationService` `AutoLocalize` discipline, `FormatByKey` parameters, `+35%` expansion, and live `LocaleId` updates.
+Reference for Roblox UI motion, typography, and localization: centralized `Motion` tokens, five motion verbs, perception bands, `sqrt(px)` distance scaling, interruption/retargeting math, `TweenService:SmoothDamp`, stagger caps, `FontFace` and removed `Gotham*` migration, `MaxVisibleGraphemes` typewriters, `GetTextBoundsAsync`, RichText escaping and `UIStroke` `7%` glyph-counter rules, 3-sig-fig number formatting, and `LocalizationService` `AutoLocalize` discipline, `FormatByKey` parameters, `+35%` expansion, and live `LocaleId` updates. Also reward and egg reveals: settled state first, skip safety, play ids, rarity beats and a `Reveal` module.
 <!-- tldr:end -->
 
 ## UI Motion Language Timing and Interruption Math
@@ -163,3 +163,198 @@ function Loc.format(key: string, args: { [string]: any }?, default: string): str
 end
 return Loc
 ```
+
+## Reveal Sequences Skip Safety and Beats
+
+A reveal (egg, chest, level up, quest reward) is the moment the player paid for with time. It fails in three ways: a skip leaves the card half open, two fast taps mix two results, or the animation decides something that the server must decide.
+
+### Laws
+1. **Result first.** The server rolls, saves and answers. Only then does the client play. Closing the game in the middle of the reveal loses nothing.
+2. **Settled state first.** Write one function that sets every property to its final value. Build the screen in that state, check it, and only then add motion. Skip, reduced motion and the normal end all call this same function.
+3. **One id per play.** Each delayed step checks the id. A new play or a skip changes the id, so old steps die alone.
+4. **Skip only skips.** The first tap finishes the reveal. The next tap closes it. No tap during a reveal may roll, buy or equip.
+5. **Same request, same roll.** Send a request id. A retry after a network error sends the same id, and the server returns the saved answer instead of rolling again.
+
+### Beats
+Longer wait means rarer. The player learns the code in ten rolls, so never fake it: a long wait with a common result destroys the effect.
+
+| Rarity | Open | Name | End | Extra |
+| --- | --- | --- | --- | --- |
+| Common | 0.35 s | 0.50 s | 0.8 s | small pop |
+| Rare | 0.70 s | 0.95 s | 1.4 s | glow in rarity colour before opening |
+| Epic | 1.10 s | 1.40 s | 2.0 s | dark background, one shake |
+| Legendary | 1.60 s | 2.10 s | 3.0 s | silence for 0.2 s before the burst, own sound, camera or full-screen art |
+
+These are starting values. Measure how many players skip: if most skip Common, shorten it.
+
+- Order inside a reveal: anticipation, burst, silhouette, picture, name, rarity, details, buttons. One thing at a time.
+- Ten rolls: show the cards face down together, open them 0.08 s apart, best one last. One tap opens all.
+- Auto roll: after the first screen, show Common and Rare as a small line at the side. Stop full screen for Epic and above.
+- Leave twice the width of the English name for the label; translated names grow.
+- Paid rolls must show the odds before the purchase. See the gameplay note for odds and policy checks.
+
+### Accept
+Skip at 0.1 s, at the burst and at the last frame: the three screens are identical to the settled state. Tap ten times in one second: one roll, no leftover glow. Turn on `ReducedMotionEnabled`: the result appears at once.
+
+## Reveal Module
+
+`ModuleScript` beside `Motion` from this note. `finish()` returns `true` when it skipped something, so the same button can skip and then close.
+
+```lua
+local Motion = require(script.Parent.Motion)
+
+type Step = { at: number, run: (id: number) -> () }
+
+local Reveal = {}
+
+function Reveal.new(settle: () -> ())
+	local self = { id = 0, running = false }
+	local live: { Tween } = {}
+
+	function self.cancel()
+		self.id += 1
+		self.running = false
+		for _, tween in live do
+			tween:Cancel()
+		end
+		table.clear(live)
+	end
+
+	function self.to(id: number, inst: Instance, token: string, goals: { [string]: any })
+		if id ~= self.id then
+			return
+		end
+		local tween = Motion.to(inst, token, goals)
+		if tween then
+			table.insert(live, tween)
+		end
+	end
+
+	function self.finish(): boolean
+		if not self.running then
+			return false
+		end
+		self.cancel()
+		settle()
+		return true
+	end
+
+	function self.play(steps: { Step }, length: number)
+		self.cancel()
+		local id = self.id
+		self.running = true
+		if Motion.reduced() then
+			self.finish()
+			return
+		end
+		for _, step in steps do
+			task.delay(step.at, function()
+				if id == self.id then
+					step.run(id)
+				end
+			end)
+		end
+		task.delay(length, function()
+			if id == self.id then
+				self.finish()
+			end
+		end)
+	end
+
+	return self
+end
+
+return Reveal
+```
+
+## Egg Reveal Example
+
+`mount(ui, Reveal, askServer)` returns `roll` and `tap`. `askServer` wraps a `RemoteFunction`; it receives the request id and returns `{ name, rarity, color }` from the saved roll. `ui` holds the ready-made instances: `egg`, `eggScale`, `glow`, `card`, `cardScale`, `name`, `flash`, `status`.
+
+```lua
+local HttpService = game:GetService("HttpService")
+
+local BEATS = {
+	Common = { open = 0.35, name = 0.5, length = 0.8 },
+	Rare = { open = 0.7, name = 0.95, length = 1.4 },
+	Epic = { open = 1.1, name = 1.4, length = 2.0 },
+	Legendary = { open = 1.6, name = 2.1, length = 3.0 },
+}
+
+local function mount(ui, Reveal, askServer: (string) -> any?)
+	local result, request, pending = nil, nil, false
+
+	local function hide()
+		ui.eggScale.Scale = 1
+		ui.card.Visible = false
+		ui.cardScale.Scale = 0.6
+		ui.name.TextTransparency = 1
+		ui.flash.BackgroundTransparency = 1
+	end
+
+	local reveal = Reveal.new(function()
+		ui.egg.Visible = false
+		ui.eggScale.Scale = 1
+		ui.card.Visible = true
+		ui.cardScale.Scale = 1
+		ui.name.Text = result.name
+		ui.name.TextTransparency = 0
+		ui.flash.BackgroundTransparency = 1
+	end)
+
+	local function roll()
+		if pending or reveal.running then
+			return
+		end
+		pending = true
+		request = request or HttpService:GenerateGUID(false)
+		local ok, answer = pcall(askServer, request)
+		pending = false
+		if not ok or not answer then
+			ui.status.Text = "Try again"
+			return
+		end
+		request, result = nil, answer
+		hide()
+		ui.status.Text = ""
+		ui.egg.Visible = true
+		ui.glow.ImageColor3 = answer.color
+		local beat = BEATS[answer.rarity] or BEATS.Common
+		reveal.play({
+			{ at = 0, run = function(id) reveal.to(id, ui.eggScale, "emphasis", { Scale = 1.15 }) end },
+			{ at = beat.open, run = function(id)
+				ui.egg.Visible = false
+				ui.card.Visible = true
+				ui.flash.BackgroundTransparency = 0.35
+				reveal.to(id, ui.flash, "exit", { BackgroundTransparency = 1 })
+				reveal.to(id, ui.cardScale, "enterLarge", { Scale = 1 })
+			end },
+			{ at = beat.name, run = function(id)
+				ui.name.Text = answer.name
+				reveal.to(id, ui.name, "enter", { TextTransparency = 0 })
+			end },
+		}, beat.length)
+	end
+
+	local function tap()
+		if pending or reveal.finish() then
+			return
+		end
+		hide()
+	end
+
+	return { roll = roll, tap = tap, reveal = reveal }
+end
+
+return mount
+```
+
+
+## Orthogonal Panel Choreographies
+
+Decouple panel **Motion** from **Look** so any art direction can swap choreographies without repainting assets:
+
+- **Burst (`0–680 ms`):** crisp radial pop with staggered child arrival and slight overshoot settle (suited to loot, rewards, and compact action cards; pair with a 24fps beat sheet for rare reveals).
+- **Unroll (`0–838 ms`):** unfolds the blank backing surface first, holds an explicit **`73 ms` blank-paper pause**, then lets ink/icons/text land in reading order; reverse into a clean fold-away exit.
+- **Orbit (`0–720 ms`):** drives orbiting selection badges along an ellipse (`cx + rx * cos(t)`, `cy + ry * sin(t)`) split into **rear arc** (behind hero) and **front arc** (in front of hero) while keeping glyphs upright.
+- **Cancellation & reduced motion:** guard every tween sequence with a monotonic transition ID so rapid open/close never leaves half-visible widgets, and collapse trajectories to instant/short fades under `GuiService.ReducedMotionEnabled`.

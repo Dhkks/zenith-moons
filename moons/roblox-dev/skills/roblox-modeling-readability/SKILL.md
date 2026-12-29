@@ -37,3 +37,5 @@ Author and critique Roblox 3D assets that read cleanly at actual gameplay distan
 - Distance bevel widths, chamfer vs smooth vertex cost, lighting/material gotchas, and untextured rock recipe: notes title="Roblox Modeling Readability reference" section="Bevels Chamfers and Untextured Edge Highlights"
 - Sagitta segment table, camera visibility priorities, RenderFidelity LODs, and Blender direction-spend script: notes title="Roblox Modeling Readability reference" section="Camera-Driven Triangle Spend and LOD Allocation"
 - 12-part style bible spec, Studio palette/material audit script, 8-level critique, paintovers, and greyscale check: notes title="Roblox Modeling Readability reference" section="Style Bibles Structured Critique and Paintovers"
+
+- 70/30 split, wear physics, frequency hierarchy, multi-look critique, numeric gates, and camera frame audit: notes title="Roblox Modeling Readability reference" section="Frequency Discipline Wear Physics and Quantitative Framing Gates"

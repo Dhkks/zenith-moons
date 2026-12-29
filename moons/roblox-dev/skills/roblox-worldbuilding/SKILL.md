@@ -22,6 +22,7 @@ Design and assemble cohesive Roblox worlds from macro layout to micro dressing u
 - **Seed all scatter and ground against terrain/floors only.** Use Bridson Poisson-disk sampling with explicit seeds, `RaycastFilterType.Include` on Terrain + floor parts (never exclude-self), and `GetPartsInPart` (not `GetPartBoundsInBox`) for overlap checks.
 - **Never let the server write `Lighting` in multi-zone worlds.** Drive per-zone lighting, `Atmosphere`, and `ColorCorrectionEffect` tweens (`2.5 s`) on the client; swap `Sky` only inside tunnels or dense haze.
 - **Validate player building synchronously on the server.** Pair `UserInputService:GetMouseLocation()` with `Camera:ViewportPointToRay()`, keep ghosts `CanQuery = false`, reject `NaN`/non-integer coordinates, never yield between occupancy check and commit, and set placed models to `ModelStreamingMode.Atomic`.
+- **Hero props come from `roblox-reference-modeling`.** A landmark or a prop that the player inspects needs a measured reference and a part list, then the painted base from `roblox-texturing-and-pbr`. Spend the detail there, and keep repeated scenery simple.
 
 ## Workflow
 
@@ -38,3 +39,5 @@ Design and assemble cohesive Roblox worlds from macro layout to micro dressing u
 - Modular house dimensions, roof math, grounding, Blender export limits, and blockout swaps: notes title="Roblox Worldbuilding reference" section="Modular House Kits and Blockout-to-Mesh Swaps"
 - Voxel grain, 2D greedy Part merging, stud overlays, outlines, and Highlight limits: notes title="Roblox Worldbuilding reference" section="Voxel Style Kits Greedy Part Merging and Studs"
 - Grid math, client ghost placement, server occupancy validation, and persistence: notes title="Roblox Worldbuilding reference" section="Grid Placement and Player Building Systems"
+
+- Urban building taxonomy, Japanese street typologies/dressing, and stud proportion calculator: notes title="Roblox Worldbuilding reference" section="Urban Building and Japanese Street Anatomy"

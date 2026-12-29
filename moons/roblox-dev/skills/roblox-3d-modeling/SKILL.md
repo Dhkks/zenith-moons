@@ -22,6 +22,7 @@ Model clean, properly scaled, export-ready Roblox 3D assets in Blender (or norma
 - **Match topology to deformation.** Skinned hinges need **`>= 3` edge loops**; shoulders/hips need **`>= 5` loops** in A-pose (`~45 deg`); keep `6+`-valence poles out of meshes and place `3/5`-poles on flat rigid areas. Always triangulate before baking normals and export with identical triangulation.
 - **Keep modular contact edges flat and pivots uniform.** Pick one pivot rule per kit (`BOTTOM_CENTER` or corner), never bevel touching kit seams, and author true L/R variants in Blender (`Model:PivotTo` with a mirrored `CFrame` does not mirror geometry).
 - **Follow the weapon grip and axis contract.** Model weapon grip at origin `(0, 0, 0)`, blade `+Z`, cutting edge `-Y`; in Studio map handle `+Y` to hand `-Z` and keep all held weapon parts unanchored, `Massless = true`, and non-colliding.
+- **Detailed or unusual object: use `roblox-reference-modeling`.** For a firearm, machine, creature, vehicle, statue or any object with a reference picture, measure the reference, write the part list and build with that toolkit. Do not start from primitives by eye. For an anime character, hair or face use `roblox-anime-characters`.
 
 ## Workflow
 
@@ -38,3 +39,5 @@ Model clean, properly scaled, export-ready Roblox 3D assets in Blender (or norma
 - Bezier/Catmull-Rom/B-spline math, G2 corner rounding, RMF sweeps, and curve budgets: notes title="Roblox 3D Modeling reference" section="Bezier Splines and Curve-Based Modeling"
 - Skinned vs segmented creatures, R15 measured dimensions/pivots, and runtime-scaled armor: notes title="Roblox 3D Modeling reference" section="Organic Creature and Character Rig Modeling"
 - Weapon axis contract, Tool.Grip solver, hinged props, and modular kit grid/placement: notes title="Roblox 3D Modeling reference" section="Weapons Props and Modular Environment Kits"
+
+- Blender sculpting anatomy, eye kappa angle, creature pyramid, cloth-fold grammar, neutral-face retopo, and AI-mesh cleanup rubric: notes title="Roblox 3D Modeling reference" section="Sculpting Anatomy Creature Cloth and Retopo Craft"

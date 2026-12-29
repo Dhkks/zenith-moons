@@ -37,3 +37,5 @@ Eliminate Studio-only `RegisterKeyframeSequence` regressions, multi-million-inst
 - 3-point Weapon Design Rig builder, 10-step animated weapon pipeline, and safe Studio tooling rules: notes title="Roblox Animation Pipelines reference" section="Weapon Design Rig Builder and Studio Tooling"
 - Clip Builder Animator-Accurate Sampler Thinning and Packing: notes title="Roblox Animation Pipelines reference" section="Clip Builder Animator-Accurate Sampler Thinning and Packing"
 - Lua Keyframe Player Core Implementation: notes title="Roblox Animation Pipelines reference" section="Lua Keyframe Player Core Implementation"
+
+- Studio JSON keyframe importer (`Motor6D` + `AnimationConstraint`), twist-preserving BVH intake, and R6 measurements: notes title="Roblox Animation Pipelines reference" section="Studio JSON Keyframe Importer and BVH Intake"

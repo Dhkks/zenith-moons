@@ -38,3 +38,5 @@ Automate art, character, environment, config, icon, UI, audio, localization, and
 - Open Cloud Assets/Place APIs, retry/hash uploaders, and CSV-to-Luau config codegen: notes title="Roblox Pipelines reference" section="Open Cloud Uploads and Spreadsheet Config Pipelines"
 - Blender 2-pass EXR icon rendering, sprite sheets, store art, UI baking, and phone audits: notes title="Roblox Pipelines reference" section="Icon Rendering UI Baking and Phone Audits"
 - Audio waveform leveling, Localization CSV traps, LiveConfig/MessagingService, and release gates: notes title="Roblox Pipelines reference" section="Audio Loudness Localization and Live Release Pipelines"
+
+- Zero-upload `rbxasset://` Edit preview, `CreatePlatformContentAsync` batch uploader (`pale()` fix), and occluded-window SSIM capture: notes title="Roblox Pipelines reference" section="Zero-Upload Preview Batch Uploader and Occluded Capture"

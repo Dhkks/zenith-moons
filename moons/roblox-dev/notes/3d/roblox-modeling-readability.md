@@ -215,3 +215,17 @@ end
 - **4 paintover types:** Line (`2–5 min`, arrows/outlines), Shape-fill (`5–10 min`, primary mass), **Value (`10–20 min`, most useful for untextured)**, Colour (`15–30 min`, bible swatches). Use Blender **Annotate** (live) or **Grease Pencil** (persistent layer). Paint top failing level only, **slightly exaggerate** fixes (artists apply ~50%), never paint unbuildable texture, deliver side-by-side with numbered notes.
 - **Note formula:** `what + where + why + how much`, cite level & bible rule, split **`3–5` must-fix** vs nice-to-have, explicitly list what works, compare revisions under identical camera/lighting.
 - **3 checkpoints & stop rule:** (1) **Blockout** (`15–60 min`, grey primitives in Studio -> L1–L3); (2) **Mid pass** (`1–4 hr`, final shapes + rough colour, no bevels -> L4–L5); (3) **Final** (bevels/detail -> L6–L8). Stop when must-fix pass, matches golden assets, and round budget fits visibility (`1` round background crate; `4–5` hub hero/boss).
+
+
+## Frequency Discipline Wear Physics and Quantitative Framing Gates
+
+- **70/30 proportion split:** favor asymmetric `70/30` material/detail splits and flag monotonous `45–55%` mid-splits. Add rest areas (e.g. armored arm vs bare arm) so hero detail has contrast.
+- **Wear physics:** accumulate dirt bottom-up from ground splash and place edge chips at first-contact corners—never scatter random scuffs mid-panel.
+- **Sculpt frequency hierarchy:** mid-frequency forms carry the read; never jump straight from blobby primary forms to noisy high-frequency alphas. Details must **not** alter silhouette (`IoU >= 0.98` gate between secondary and detail passes). Carve creases slightly deeper than feels right because soft lighting eats sharpness.
+- **Multi-look critique protocol:** inspect at grazing angles (`60–80°` off normal) to expose lumps/seams, sweep a moving light over a **neutral standard shader** (MatCaps bake lighting and hide plane errors), flip upside-down to reset eye bias, and squint at `~128 px` thumbnail size. Check eyes in perspective, never ortho alone.
+- **Additional numeric gates:**
+  - **Albedo linear bounds:** keep neutral albedo linear luminance inside `0.04–0.90` (avoid dead blacks and blown whites).
+  - **90° roughness Turn Test:** sweep key light `90°` to verify distinct roughness reads (metal/cloth/skin).
+  - **Phone 360px separation:** subject maintains `>= 12/255` luma separation from background when scaled to `360 px` wide.
+  - **Coplanar z-fight check:** flag same-facing overlapping faces within `<= 2 mm` (`~0.007` studs).
+- **Automated camera frame audit:** run `$ZENITH_MOON_ROBLOX_DEV/scripts/mesh/blender_frame_audit.py` for an ASCII raycast frame-share map (flags bare surfaces `>= 15%`), unreadable (`< 3%`) or edge-clipped props, and scene-wide BVH `FLOATS` detection.

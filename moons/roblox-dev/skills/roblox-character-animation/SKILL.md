@@ -40,3 +40,4 @@ Author clean, readable Roblox R6 and R15 animations on authentic Studio-derived 
 - Animator Limits Bones and FACS Gotchas: notes title="Roblox Character Animation reference" section="Animator Limits Bones and FACS Gotchas"
 - IKControl Quaternions Pose Binding and Animation LOD: notes title="Roblox Character Animation reference" section="IKControl Quaternions Pose Binding and Animation LOD"
 - ScaleTo StepAnimations Slerp TimePosition WeightCurrent and SmoothTime: notes title="Roblox Character Animation reference" section="ScaleTo StepAnimations Slerp TimePosition WeightCurrent and SmoothTime"
+- Detect twitches, broken joints, sliding feet, and bake R6 from a finished R15 clip: notes title="Roblox Motion Repair reference" section="Repair Loop and Order"

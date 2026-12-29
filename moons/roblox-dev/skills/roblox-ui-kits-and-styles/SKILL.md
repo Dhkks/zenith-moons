@@ -43,3 +43,5 @@ Author reusable, theme-driven Luau UI kits that bake inspectable `ScreenGui` hie
 - Studio MCP installation, visual critique, playtest/phone audits, asset uploads, and licensing rules: notes title="Roblox UI Kits and Styles reference" section="Studio MCP Build Verify and Asset Pipeline"
 - StyleSheet Design Systems and Visual Audits: notes title="Roblox UI Kits and Styles reference" section="StyleSheet Design Systems and Visual Audits"
 - Ink-and-Candy Kit Tokens and Glossy Icon Craft: notes title="Roblox UI Kits and Styles reference" section="Ink-and-Candy Kit Tokens and Glossy Icon Craft"
+
+- Additional archetypes (`Paper pixel`, `Minimal fantasy`, `Futuristic ticket-cut`) and Look-Motion split: notes title="Roblox UI Kits and Styles reference" section="Additional Art-Direction Archetypes and Look-Motion Split"

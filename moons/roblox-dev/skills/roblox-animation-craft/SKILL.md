@@ -38,3 +38,7 @@ Author readable, biomechanically grounded Roblox locomotion, combat, creature, a
 - Animation quality standard thresholds, weighted scoring formula, and 6-gate review checklist: notes title="Roblox Animation Craft reference" section="Animation Quality Standard and Review Gates"
 - 60 FPS Combat Frame Data and Snappy-Weighty Knob: notes title="Roblox Animation Craft reference" section="60 FPS Combat Frame Data and Snappy-Weighty Knob"
 - R6 Combat Move Craft Weapon Grips and Reference QA: notes title="Roblox Animation Craft reference" section="R6 Combat Move Craft Weapon Grips and Reference QA"
+- Frame budgets, beats of a big move, and gait phase tables for creatures: notes title="Roblox Motion Repair reference" section="Timing Budgets and Gaits"
+- Human joint limits and poses that break often: notes title="Roblox Motion Repair reference" section="Human Joint Limits"
+
+- Weapon self-stab, shake, edge-lead, saved action readback, and continuity QA scripts: notes title="Roblox Animation Polish and Combat Toolkit reference" section="Weapon Self-Stab Shake Edge-Lead and Action Readback"
