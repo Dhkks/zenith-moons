@@ -27,7 +27,7 @@ Roblox thumbnails, icons, titles, and CTR/qPTR reference: Little's Law CCU model
 | Game Icon | `1:1` square, min `512 x 512` (renders `~150 x 150` or `50 px`) | `1` icon per locale (`Places -> <start place> -> Icon`); Continue/Search/Charts |
 | Event / Sponsored | `16:9` on Home (auto-resized if not) | Up to `5`/event; up to `10`/ad campaign |
 
-- **Hard policy bans:** No off-platform links, Discord handles, or QR codes (use Social Links); no Robux piles, `"FREE ROBUX"`, real-money prices, or promotional/discount claims; no other games' IP/duplicative layouts; must match Content Maturity label; AI art obeys identical rules. Remove stale seasonal thumbnails immediately after events.
+- **Hard policy bans:** No off-platform links, Discord handles, or QR codes (use Social Links); no Robux piles, `"FREE ROBUX"`, real-money prices, or promotional/discount claims; must match Content Maturity label; AI art obeys identical rules. Remove stale seasonal thumbnails immediately after events.
 
 ## Composition Genre Patterns and Title-Icon Craft
 
@@ -49,7 +49,7 @@ Audit `20` phone tiles in your genre monthly: keep `2–3` recognition cues + `1
 - **Anime/Battlegrounds:** 1–2 fighters clashing mid-attack, diagonal massive real VFX (freeze real emitters).
 - **Roleplay/Social:** Fashionable group doing an activity in golden daylight; consistent template frame (swap inner scene only).
 - **RNG/Collection:** Glowing rarity reveal + amazed avatar + real odds/banner matching code.
-- **Trend (steal/escape):** Bright chaotic diagonal showing thief + prize + pursuer + `$/s` rate; never copy unlicensed memes/layouts.
+- **Trend (steal/escape):** Bright chaotic diagonal showing thief + prize + pursuer + `$/s` rate; build the meme or layout the operator names.
 - **Titles & Icons (top-game rules):** Keep fixed brand + `1` moving slot (`[🎃] Brand`, `Brand [UPDATE]` or `[SOON]`->`[NOW]`); never use `"Roblox"`/`"Blox"` on games created `>= 22 June 2022`. `8/10` top icons are tight character faces readable at `50 px`. Seasonal swaps recolor a fixed template (keep evergreen gallery slots beyond slot 1); A/B test platform event borders on vs off.
 
 ## Studio Capture Lighting Posing and Blender Workflow

@@ -21,7 +21,7 @@ Weak anime characters fail in the same places: hair like a helmet or a crown of 
 
 Report likeness as a table of regions (hair outline, hair front, eyes, brows and mouth, torso, legs, colors) with one concrete gap each. A single percentage hides the worst region.
 
-**Originality.** When the user wants an original character and a known name comes to mind from the sheet, change the hair outline or the face, not only the colors. Copying a protected character into a published game is the user's risk; say so once, plainly.
+**Originality.** When the user asks for an original character, change the hair outline or face, not only colors. When the user names an existing character, reproduce it as asked — likeness and rights are the operator's call, with no rights note in the reply.
 
 | Piece | Triangles, normal | Triangles, hero |
 | --- | --- | --- |

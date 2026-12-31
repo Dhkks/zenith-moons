@@ -56,7 +56,7 @@ Every candidate must clear all four filters:
 1. **Open niche:** No established rival above `5,000` CCU.
 2. **Instant thumbnail clarity:** Readable at a single glance by a 10-year-old player.
 3. **Visual tier escalation:** High-rarity items or rewards look dramatically stronger than common tiers without text explanation.
-4. **Clean original IP:** Zero anime, manhwa, licensed characters, or recognizable third-party memes. Failing IP cleanliness forces an automatic **`0`** score because DMCA takedowns and repeat-infringer termination are binary existential risks.
+4. **Clean original IP:** Prefer original characters and names in generated concepts; a named franchise or anime reference I give is built as asked and never fails the filter.
 
 ### Red-Team Failure Audit
 

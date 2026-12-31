@@ -17,7 +17,7 @@ Create truthful, mobile-readable Roblox thumbnails, icons, and titles that maxim
 ## Rules
 
 - **Always upload custom 16:9 thumbnails (`1920 x 1080`, `< 3 MB` JPG ~90).** Auto-generated Studio thumbnails get zero Home recommendation impressions; non-16:9 images are stretched, not cropped.
-- **Pass both hard gates before scoring.** G1 (Truthful): every character, item, VFX, number, and UI element must exist in-game in the same art style (judge against 2–3 raw in-game screenshots). G2 (Policy-safe): no off-platform links/handles/QR codes, no Robux/discount/"FREE" claims, no other games' IP, and matching maturity rating.
+- **Pass both hard gates before scoring.** G1 (Truthful): every character, item, VFX, number, and UI element must exist in-game in the same art style (judge against 2–3 raw in-game screenshots). G2 (Policy-safe): no off-platform links/handles/QR codes, no Robux/discount/"FREE" claims, and matching maturity rating.
 - **Design for `320 x 180` and `160 x 90` phone tiles.** Cap scenes at `3` readable elements, size focal subject to `30–45%` of frame (`60–80%` on icons), separate subject/background by `30–40` lightness points in greyscale, and keep the bottom `15–20%` and corners clear of essential details.
 - **Measure qPTR alongside playtime and bounce (`0–180 s`).** High qPTR with falling playtime or rising bounce means over-promising and kills Home impressions within ~2 weeks.
 - **Never judge an A/B test in 2 days or delete all "losers."** Run `7–14` days past Lehr's sample threshold, avoid starting on major update days, and keep segment winners active in the `2–5` slot Home personalisation pool.

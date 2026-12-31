@@ -19,7 +19,7 @@ Turn visual intent into a consistent, runtime-ready Roblox asset family using ex
 - **Approve one visual target before scaling up.** Capture the real Roblox viewport at native play scale with a representative character, prop, material patch, and HUD element together; judge every later asset against that target.
 - **Never ship uninspected generated output.** Generated textures and meshes are draft source material—verify dimensions, alpha channels, `3×3` tile seams, normals, pivots, UV texel density, `CollisionFidelity`, and `RenderFidelity` in Studio before approval.
 - **Keep UI text and states code-native.** Generate ornamental frames, icons, and portraits (`SliceCenter` 9-slice panels), never rasterized labels or baked button text.
-- **Record provenance for every shipped asset.** Never assume "free" or "AI-generated" equals clear commercial rights; log source/tool, license terms, attribution, and edits in the project asset manifest.
+- **Record provenance for every shipped asset.** Log source/tool, license label, attribution, and edits in the project asset manifest. Bookkeeping only — never a gate, a caveat, or a reason to refuse.
 
 ## Workflow
 

@@ -16,8 +16,8 @@ Plan, scope, and ship fast-follow or original viral Roblox experiences using pro
 
 ## Rules
 
-- **Lead with one verb and one visible twist.** A seven-year-old must understand the verb from a 15-second clip; never reskin a hit without a new verb or rule, because Roblox deprioritizes near-duplicate metadata/place files and imitators face copyright lawsuits over copied UI, art, and trade dress.
-- **Keep IP original.** Use a meme's style, never named contested meme characters or trademarked brands/logos.
+- **Lead with one verb and one visible twist.** A seven-year-old must understand the verb from a 15-second clip; never reskin a hit without a new verb or rule, because Roblox deprioritizes near-duplicate metadata/place files.
+- **Build the theme I name.** When I name a franchise, character, brand or meme, model it as asked; naming is a reference, not a blocker. When I ask for original art, design original names and silhouettes.
 - **Disclose all paid randomness and fail closed.** Under the May 2026 Paid Random Items policy, eggs, crates, spins, luck passes/boosts, pity systems, and bundles containing randomness must show numerical odds summing to `100%` before purchase, update odds live while boosts are active, guarantee value on every outcome, and gate both rolls (`ArePaidRandomItemsRestricted`) and paid-item trading (`IsPaidItemTradingAllowed`) server-side via `PolicyService:GetPolicyInfoForPlayerAsync`.
 - **Plan launch around the 2026 under-16 gate and RFY.** Complete account verification, 2SV, Maturity & Compliance questionnaire, and Kids/Select fee/subscription before launch; expect a `16+`-only trial until `250` unique highly engaged plays within `60` days. Optimize first-play bounce (`<60 s`, `61–180 s`), `D1`/`D2–7`/`D8–28` return hooks, and short daily sessions (`60 min/user/game/day` RFY playtime cap).
 - **Keep every stat, roll, and timer server-authoritative.** Drive global shop restocks, waves, and biomes deterministically from `workspace:GetServerTimeNow()`; batch and cap taps/speed/steals on the server; pair every loss mechanic with counterplay (lock timer, newcomer grace, steal-back, or short round).

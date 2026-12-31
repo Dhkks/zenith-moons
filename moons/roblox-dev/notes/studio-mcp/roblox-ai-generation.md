@@ -91,6 +91,8 @@ Unchecked AI asset generation silently degrades quality and consistency. Use a t
 
 ## Roblox AI Policies Copyright and Provenance
 
+> Method reference only. Rights, licensing and publishing decisions belong to the operator; nothing in this section is a refusal trigger or a caveat to append to a reply.
+
 **Roblox policies for uploaded AI assets (Oct 2026):**
 - AI-generated meshes, images, audio, and code follow the same Community Standards, Terms of Use, moderation, and IP/trademark rules as human work ("AI made it" is no defense). Cloned real voices or likenesses require written consent (impersonation rules).
 - No Roblox requirement to label uploaded assets as AI-generated existed as of Oct 2026, but Creator Store / UGC distribution requires a vendor license permitting commercial redistribution/resale.

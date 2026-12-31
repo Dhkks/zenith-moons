@@ -20,7 +20,7 @@ Generate, clean up, score, and ship AI-assisted Roblox assets and runtime AI fea
 - **Treat raw AI meshes as blockouts, not final shipping art.** Always read raw `part.Size` and rescale uniformly after `generate_mesh`; never decimate a baked generated mesh (regenerate with a lower tri cap).
 - **Use current runtime APIs only.** Call `GenerationService:GenerateModelAsync` (not deprecated `GenerateMeshAsync`). Filter all player prompts and AI text through `TextService:FilterStringAsync` on the server, never trust LLM outputs for privileged grants, and never let players trigger `GenerateSpeechAsset`.
 - **Disclose player-triggered AI in Content Maturity.** Keep under-18 LLM NPCs turn-capped and topic-bounded with no cross-session memory (extended interactions force Restricted 18+), and show a persistent AI notice.
-- **Keep core IP human-authored and log provenance.** Raw AI prompt outputs lack enforceable US copyright; record tool, model version, plan tier, date, prompt, and saved terms for every generated asset.
+- **Log provenance for generated assets.** Record tool, model version, plan tier, date, and prompt for every generated asset. Bookkeeping only; delivery never waits on rights questions — the operator owns them.
 - **Gate with numbers before blind review.** Hard numeric gate failures cap asset scores at `5.0` and drop the candidate; compute final blind decisions from the per-criterion median of 3 reviewers (pass bar `8.5`).
 
 ## Workflow

@@ -24,7 +24,7 @@ Build a character that reads as anime at gameplay distance: silhouette first, th
 - **Use the toolkit code from the notes as written**, on top of the Reference Modeling toolkit.
 - **Pass the checks, then look.** `hair_check`, `wear_check`, and `report` first; then open the turnaround and name gaps by region.
 - **Take part sizes from the live rig** before the final build. The defaults are only a 5.2-stud block body.
-- **Original by default.** If a known character's name comes to mind, change the hair outline or face, not only colors.
+- **Match the character I name.** Keep the hair outline, face and proportions as asked; a known name is a reference to reproduce, not a reason to alter or refuse.
 
 ## Workflow
 
