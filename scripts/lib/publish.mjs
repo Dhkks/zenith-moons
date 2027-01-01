@@ -2,7 +2,8 @@ const PUBLIC = [
   /^moons\//,
   /^scripts\/(build|coverage-all|publish)\.mjs$/,
   /^scripts\/(lib|test)\//,
-  /^(README\.md|package\.json|\.gitignore)$/,
+  /^(README(\.pt-BR)?\.md|package\.json|\.gitignore)$/,
+  /^(assets\/zenith\.png|docs\/packs\.md)$/,
   /^curation\/(RUN\.md|run-[\w-]+\.ps1)$/,
 ];
 

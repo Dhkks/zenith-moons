@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { isPublic, pubkeyId, releaseTag, signatureKeyId } from "../lib/publish.mjs";
 
 test("public paths are mirrored, private ones are not", () => {
-  for (const p of ["moons/roblox-dev/moon.json", "scripts/build.mjs", "scripts/publish.mjs", "scripts/lib/pack.mjs", "scripts/test/fixtures/ok/moon.json", "README.md", "curation/RUN.md", "curation/run-batch.ps1"]) {
+  for (const p of ["moons/roblox-dev/moon.json", "scripts/build.mjs", "scripts/publish.mjs", "scripts/lib/pack.mjs", "scripts/test/fixtures/ok/moon.json", "README.md", "README.pt-BR.md", "assets/zenith.png", "docs/packs.md", "curation/RUN.md", "curation/run-batch.ps1"]) {
     assert.ok(isPublic(p), p);
   }
-  for (const p of ["curation/BRIEF.md", "curation/batches.json", "research/vfx.md", "scripts/make-jobs.mjs", "scripts/merge-curation.mjs", "notes.md"]) {
+  for (const p of ["curation/BRIEF.md", "curation/batches.json", "research/vfx.md", "scripts/make-jobs.mjs", "scripts/merge-curation.mjs", "notes.md", "docs/plan.md"]) {
     assert.ok(!isPublic(p), p);
   }
 });

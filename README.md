@@ -1,29 +1,50 @@
-# zenith-moons
+<p align="center">
+  <img src="assets/zenith.png" alt="zenith logo" width="112">
+</p>
 
-Content repo for the moons (signed skill packs) that zenith installs.
+<h1 align="center">zenith moons</h1>
 
-## Layout
+<p align="center">Skill and note packs for the agents you run in zenith.</p>
 
-Each pack lives in `moons/<id>/`: `moon.json`, optional `NOTICES.md`, `skills/<skill>/SKILL.md`, `notes/**/*.md`, plus optional companion files under `scripts/`, `assets/`, or `skills/<skill>/(assets|scripts|references|templates|evals|tests)/` (allowed companion extensions: `.py`, `.luau`, `.lua`, `.mjs`, `.cjs`, `.js`, `.ts`, `.json`, `.yaml`, `.yml`, `.md`, `.txt`, `.html`, `.css`, `.svg`, `.sh`, `.ps1`, `.npz`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.hdr`, `.shader`, `.rbxm`, `.rbxmx`, `.uplugin`, `.cs`, `.cpp`, `.h`). Files under `notes/` must be `.md`; files at pack or skill root must be `.md` or `.json`.
+<p align="center">
+  <a href="https://github.com/Dhkks/zenith-releases/releases/latest"><b>Get zenith</b></a> ·
+  <a href="https://github.com/Dhkks/zenith-moons/releases">All releases</a> ·
+  <a href="README.pt-BR.md">Português</a>
+</p>
 
-A skill points to on-demand material with a line like:
+This repository holds the moons that zenith downloads and installs.
 
-    - <topic>: notes title="<note title>" section="<## heading>"
+## What is a moon
 
-The build checks that every reference resolves and that no `##` section is over 16000 characters.
+A moon is a pack of skills and notes about one subject. You choose the moons of each Orbit, and the agents in that Orbit can use their skills and notes.
 
-## Build
+## Available moons
 
-    npm test                          # validation and build tests
-    node scripts/build.mjs --unsigned # tar.gz only, no index.json
-    node scripts/build.mjs            # tar.gz + .sig + index.json in dist/
-    node scripts/publish.mjs          # test, mirror public files to origin/main, build, signed release (--dry-run to preview)
+| Moon | What it covers | Contents |
+| --- | --- | --- |
+| [Roblox Dev](moons/roblox-dev) | Roblox game production: Luau, UI/HUD, maps, VFX, SFX, 3D and animation | 102 skills, 106 notes |
 
-Options: `--root <dir>` packs `<dir>/moons/*` and writes `<dir>/dist` (default: repo root).
+## Install
 
-Packs are signed with the moons key, never with the app-update key. `publish.mjs` reads it from `~/.tauri/zenith-moons.key`, and `npx @tauri-apps/cli@2.12.5 signer sign` asks for its password in the terminal. `publish.mjs` refuses to run without a terminal unless the password is set, and it checks that the published packs and the new ones are signed with the key in `~/.tauri/zenith-moons.key.pub`. `publish.mjs --check` runs only those checks. Only the signer process sees the key. The key never goes in the repo. To run `build.mjs` alone, set:
+You install moons inside the app, not from this page. The app is in Portuguese, so the names below are the ones you see on screen.
 
-    ZENITH_MOONS_SIGNING_KEY=...           # key content or path
-    ZENITH_MOONS_SIGNING_KEY_PASSWORD=...  # optional; without it the signer prompts
+1. [Download zenith](https://github.com/Dhkks/zenith-releases/releases/latest) and open it.
+2. In the settings, open **Catálogo** and then the **Moons** tab.
+3. Click **Baixar** on the moon you want.
+4. When you create an Orbit, select the moon under **Moons (opcional)**.
 
-Upload `dist/*` to a GitHub release; the index points at `releases/latest/download/`.
+A moon can suggest MCP servers. zenith selects them together with the moon only if you have already set them up in the app.
+
+To remove a moon, click **Remover** in the same tab.
+
+## Updates
+
+zenith checks for new moon versions when it starts and every hour while it is open. It asks before updating. The app does not restart, and your open sessions continue.
+
+## Signed packages
+
+Every moon is signed. zenith verifies the signature before it unpacks the files, and refuses a package that does not match.
+
+## How packs are built
+
+The pack format, the build and the release steps are in [docs/packs.md](docs/packs.md).
